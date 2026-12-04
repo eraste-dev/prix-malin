@@ -125,7 +125,7 @@ export function StepRail({ titles, statuses, summaries }: StepRailProps) {
     <TooltipProvider delayDuration={150}>
       <nav
         aria-label="Progression"
-        className="fixed top-1/2 left-[max(1.25rem,calc(50vw-16.75rem))] z-20 -translate-y-1/2"
+        className="fixed top-1/2 left-[max(1.25rem,calc(50vw-16.75rem))] z-20 -translate-y-1/2 lg:left-[max(1.25rem,calc(50vw-36.25rem))]"
       >
         <ol aria-label="Étapes" className="grid list-none p-0">
           {STEP_KEYS.map((key, position) => {

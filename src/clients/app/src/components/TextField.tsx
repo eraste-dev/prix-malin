@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 interface TextFieldProps {
   readonly id: string;
@@ -11,6 +12,8 @@ interface TextFieldProps {
   /** Libellé lu par les lecteurs d'écran seulement (champs répétés d'une liste). */
   readonly labelHidden?: boolean;
   readonly autoFocus?: boolean;
+  /** Pour remplacer l'apparence par défaut (ex. ligne de détail allégée) sans toucher le comportement. */
+  readonly className?: string;
 }
 
 /** Champ de texte libre (nom du produit, unité, libellé d'une ligne). */
@@ -23,6 +26,7 @@ export function TextField({
   maxLength = 60,
   labelHidden = false,
   autoFocus = false,
+  className,
 }: TextFieldProps) {
   return (
     <div className="grid gap-2">
@@ -39,7 +43,7 @@ export function TextField({
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 rounded-xl text-xl md:text-xl"
+        className={cn("h-12 rounded-xl text-xl md:text-xl", className)}
       />
     </div>
   );

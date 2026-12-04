@@ -1,12 +1,15 @@
 import { useState, type ChangeEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 interface DecimalFieldProps {
   readonly id: string;
   readonly label: string;
   readonly value: number;
   readonly onChange: (value: number) => void;
+  /** Pour remplacer l'apparence par défaut (ex. ligne de détail allégée) sans toucher le comportement. */
+  readonly className?: string;
 }
 
 const MAX_VALUE = 1_000_000;
@@ -26,7 +29,7 @@ const display = (value: number): string => String(value).replace(".", ",");
  * Quantité décimale (0,5 kg). Pendant la frappe, on garde le texte tel quel (« 0, » reste « 0, ») ;
  * il est remis en forme à la sortie du champ.
  */
-export function DecimalField({ id, label, value, onChange }: DecimalFieldProps) {
+export function DecimalField({ id, label, value, onChange, className }: DecimalFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -51,7 +54,7 @@ export function DecimalField({ id, label, value, onChange }: DecimalFieldProps) 
         value={draft ?? display(value)}
         onChange={handleChange}
         onBlur={() => setDraft(null)}
-        className="h-12 rounded-xl text-xl tabular-nums md:text-xl"
+        className={cn("h-12 rounded-xl text-xl tabular-nums md:text-xl", className)}
       />
     </div>
   );

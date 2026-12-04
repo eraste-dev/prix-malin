@@ -47,9 +47,9 @@ export function SavedPriceList({ prices, onOpen, onDuplicate, onRemove }: SavedP
   });
 
   return (
-    <ul ref={ref} className="grid list-none gap-3 p-0">
+    <ul ref={ref} className="grid list-none gap-3 p-0 md:grid-cols-2">
       {prices.map((price) => (
-        <li key={price.id} data-part="row" data-price-id={price.id}>
+        <li key={price.id} data-part="row" data-price-id={price.id} className="min-w-0">
           <PriceCard
             price={price}
             onOpen={() => onOpen(price)}

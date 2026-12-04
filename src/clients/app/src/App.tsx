@@ -1,5 +1,6 @@
-import { HashRouter, Navigate, Outlet, Route, Routes } from "react-router";
+import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "sonner";
+import { cn } from "@/lib/utils";
 import { BottomNav } from "./components/BottomNav";
 import { IntegrityBanners } from "./components/IntegrityBanners";
 import { PwaStatus } from "./components/PwaStatus";
@@ -19,6 +20,8 @@ import { ThemeProvider, useThemeContext } from "./lib/themeContext";
 /** Cadre commun des pages : colonne de contenu et barre de navigation flottante. */
 function Layout() {
   const { effective } = useThemeContext();
+  // Calculer seul va plus loin à `lg` : deux zones côte à côte (docs/16 « Étendue », RSP-02 ; DESIGN.md Layout).
+  const isCalculer = useLocation().pathname.startsWith("/calculer");
   return (
     <>
       {/* Lien d'évitement : un bouton, car une ancre « #contenu » changerait l'adresse du routeur (ADR-0014). */}
@@ -29,7 +32,14 @@ function Layout() {
       >
         Aller au contenu
       </button>
-      <main id="contenu" tabIndex={-1} className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-6 pb-32 outline-none">
+      <main
+        id="contenu"
+        tabIndex={-1}
+        className={cn(
+          "mx-auto grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-6 pb-32 outline-none",
+          isCalculer ? "max-w-xl md:max-w-2xl lg:max-w-[1200px]" : "max-w-xl md:max-w-2xl lg:max-w-3xl",
+        )}
+      >
         <IntegrityBanners />
         <Outlet />
       </main>

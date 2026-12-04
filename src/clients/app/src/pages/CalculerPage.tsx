@@ -178,8 +178,15 @@ export function CalculerPage() {
         <StepRail titles={STEP_TITLES} statuses={statuses} summaries={summaries} />
         {/* Colonne réservée : le rail est en position fixe, hors du flux. */}
         <div aria-hidden="true" />
-        <div className="grid gap-12">
-          <Step stepKey="type" title={STEP_TITLES.type} status={statuses.type} beat={BEAT.title}>
+        {/* À partir de `lg` : deux zones côte à côte (docs/16 « Étendue », RSP-02) — saisies à gauche, résultat collé à droite. */}
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:gap-y-12">
+          <Step
+            stepKey="type"
+            title={STEP_TITLES.type}
+            status={statuses.type}
+            beat={BEAT.title}
+            className="lg:col-start-1 lg:row-start-1"
+          >
             <ActivityChoice value={activity.id} onChange={requestChange} />
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
@@ -200,7 +207,13 @@ export function CalculerPage() {
             </div>
           </Step>
 
-          <Step stepKey="numbers" title={STEP_TITLES.numbers} status={statuses.numbers} beat={BEAT.field1}>
+          <Step
+            stepKey="numbers"
+            title={STEP_TITLES.numbers}
+            status={statuses.numbers}
+            beat={BEAT.field1}
+            className="lg:col-start-1 lg:row-start-2"
+          >
             <Card className="gap-8 rounded-3xl border-0 p-8 shadow-none">
               <form
                 aria-label="Vos trois questions"
@@ -310,7 +323,13 @@ export function CalculerPage() {
             </Card>
           </Step>
 
-          <Step stepKey="result" title={STEP_TITLES.result} status={statuses.result} beat={BEAT.footer}>
+          <Step
+            stepKey="result"
+            title={STEP_TITLES.result}
+            status={statuses.result}
+            beat={BEAT.footer}
+            className="lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-start"
+          >
             {unlocked ? (
               <>
                 <Segmented
@@ -365,7 +384,13 @@ export function CalculerPage() {
             )}
           </Step>
 
-          <Step stepKey="adjust" title={STEP_TITLES.adjust} status={statuses.adjust} beat={BEAT.footer}>
+          <Step
+            stepKey="adjust"
+            title={STEP_TITLES.adjust}
+            status={statuses.adjust}
+            beat={BEAT.footer}
+            className="lg:col-start-1 lg:row-start-3"
+          >
             {unlocked ? (
               <AdjustPanel />
             ) : (

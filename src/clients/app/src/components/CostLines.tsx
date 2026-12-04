@@ -22,16 +22,11 @@ interface CostLinesProps {
 export function CostLines({ lines, suggestions, total, focusId, onAdd, onUpdate, onRemove }: CostLinesProps) {
   return (
     <div className="grid gap-4">
-      {lines.length > 0 && (
-        <p aria-hidden="true" className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Élément · Qté · Prix unit. (F) · Total
-        </p>
-      )}
       <ul className="grid list-none gap-0 divide-y divide-border rounded-2xl border border-border p-0 empty:border-0">
         {lines.map((line, index) => {
           const rank = index + 1;
           return (
-            <li key={line.id} className="grid gap-3 p-3">
+            <li key={line.id} className="grid gap-2 p-4">
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <TextField
@@ -41,6 +36,7 @@ export function CostLines({ lines, suggestions, total, focusId, onAdd, onUpdate,
                     placeholder="ex. Matières premières"
                     value={line.label}
                     onChange={(label) => onUpdate(line.id, { label })}
+                    className="h-11 rounded-none border-0 bg-transparent px-0 text-lg font-semibold shadow-none focus-visible:ring-0 focus-visible:border-b-2 focus-visible:border-ring"
                   />
                 </div>
                 <Button
@@ -49,29 +45,32 @@ export function CostLines({ lines, suggestions, total, focusId, onAdd, onUpdate,
                   size="icon"
                   aria-label={`Supprimer la ligne ${rank}`}
                   onClick={() => onRemove(line.id)}
-                  className="size-12 shrink-0 rounded-xl"
+                  className="size-11 shrink-0 rounded-xl"
                 >
                   <Trash2 className="size-5" aria-hidden="true" />
                 </Button>
               </div>
-              <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
+              <div className="flex items-center gap-2 text-muted-foreground">
                 <DecimalField
                   id={`cost-qty-${line.id}`}
                   label={`Quantité de la ligne ${rank}`}
                   value={line.quantity}
                   onChange={(quantity) => onUpdate(line.id, { quantity })}
+                  className="h-11 w-14 shrink-0 rounded-lg border-0 bg-muted px-0 text-center text-base"
                 />
+                <span aria-hidden="true">×</span>
                 <AmountField
                   id={`cost-price-${line.id}`}
                   label={`Prix unitaire de la ligne ${rank}`}
                   labelHidden
-                  unit="FCFA"
+                  unit="F"
                   autoFocus={focusId === line.id}
                   value={line.unitPrice === 0 ? null : line.unitPrice}
                   onChange={(unitPrice) => onUpdate(line.id, { unitPrice: unitPrice ?? 0 })}
+                  className="h-11 min-w-0 flex-1 rounded-lg border-0 bg-muted pr-7 text-base"
                 />
               </div>
-              <p className="flex justify-between gap-4 text-sm text-muted-foreground">
+              <p className="flex justify-end gap-2 text-muted-foreground">
                 <span>Total</span>
                 <span data-testid={`cost-line-total-${rank}`} className="font-semibold text-foreground tabular-nums">
                   {formatMoney(line.quantity * line.unitPrice)} F

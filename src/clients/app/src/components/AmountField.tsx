@@ -23,6 +23,8 @@ interface AmountFieldProps {
   readonly action?: ReactNode;
   readonly value: number | null;
   readonly onChange: (value: number | null) => void;
+  /** Pour remplacer l'apparence par défaut (ex. ligne de détail allégée) sans toucher le comportement. */
+  readonly className?: string;
 }
 
 /** Champ numérique entier : clavier numérique, milliers séparés, unité dans le champ à droite. */
@@ -38,6 +40,7 @@ export function AmountField({
   action,
   value,
   onChange,
+  className,
 }: AmountFieldProps) {
   const hintId = hint === undefined ? undefined : `${id}-hint`;
 
@@ -80,7 +83,7 @@ export function AmountField({
           placeholder={example === undefined ? undefined : `ex. ${example}`}
           value={formatAmount(value)}
           onChange={handleChange}
-          className={cn("h-12 rounded-xl text-xl tabular-nums md:text-xl", unit !== undefined && "pr-20")}
+          className={cn("h-12 rounded-xl text-xl tabular-nums md:text-xl", unit !== undefined && "pr-20", className)}
         />
         {unit !== undefined && (
           <span

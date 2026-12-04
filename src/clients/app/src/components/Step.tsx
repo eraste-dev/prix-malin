@@ -10,10 +10,12 @@ interface StepProps {
   /** Temps fort d'entrée de la chorégraphie (voir lib/motion.ts). */
   readonly beat: number;
   readonly children: ReactNode;
+  /** Classes supplémentaires, p. ex. le placement dans la grille à deux zones de Calculer à `lg`. */
+  readonly className?: string;
 }
 
 /** Une section de l'écran Calculer. Le rond qui y mène est dans le rail fixe (`StepRail`). */
-export function Step({ stepKey, title, status, beat, children }: StepProps) {
+export function Step({ stepKey, title, status, beat, children, className }: StepProps) {
   return (
     <Reveal
       as="section"
@@ -23,7 +25,7 @@ export function Step({ stepKey, title, status, beat, children }: StepProps) {
       data-step={stepKey}
       data-status={status}
       aria-labelledby={`step-${stepKey}-title`}
-      className="grid scroll-mt-6 content-start gap-4"
+      className={cn("grid scroll-mt-6 content-start gap-4", className)}
     >
       <h2
         id={`step-${stepKey}-title`}
