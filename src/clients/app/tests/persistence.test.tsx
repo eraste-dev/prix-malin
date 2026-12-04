@@ -5,14 +5,14 @@ import { App } from "../src/App";
 import { STORAGE_KEYS } from "../src/lib/storage";
 
 /** Le brouillon survit au rechargement (docs/13 : « Rien n'est perdu »), et un stockage abîmé ne plante jamais l'app. */
-const costField = () => screen.getByLabelText(/ce que ça vous coûte/i);
+const costField = () => screen.getByLabelText(/coûts directs/i);
 
 describe("brouillon automatique", () => {
   it("retrouve les montants saisis après un rechargement", async () => {
     const user = userEvent.setup();
     const first = render(<App />);
     await user.type(costField(), "210");
-    await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
     await user.type(screen.getByLabelText(/ventes par mois/i), "2000");
     expect(screen.getByTestId("price")).toHaveTextContent("450");
     first.unmount();

@@ -7,7 +7,7 @@ describe("Navigation basse", () => {
   it("affiche le calcul, avec « Calculer » actif", () => {
     render(<App />);
     expect(screen.getByRole("link", { name: "Calculer" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toBeVisible();
+    expect(screen.getByLabelText(/coûts directs/i)).toBeVisible();
   });
 
   it("propose les cinq pages : Accueil, Calculer, Mes prix, Comprendre, Réglages", () => {
@@ -25,15 +25,15 @@ describe("Navigation basse", () => {
   it("ouvre les réglages (thème) et revient au calcul sans perdre la saisie", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
+    await user.type(screen.getByLabelText(/coûts directs/i), "210");
 
     await user.click(screen.getByRole("link", { name: "Réglages" }));
     expect(screen.getByRole("radiogroup", { name: "Thème" })).toBeVisible();
-    expect(screen.queryByLabelText(/ce que ça vous coûte/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/coûts directs/i)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Réglages" })).toHaveAttribute("aria-current", "page");
 
     await user.click(screen.getByRole("link", { name: "Calculer" }));
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
   });
 
   it("le bouton retour du navigateur ramène à la page précédente", async () => {
@@ -44,7 +44,7 @@ describe("Navigation basse", () => {
 
     window.history.back();
 
-    expect(await screen.findByLabelText(/ce que ça vous coûte/i)).toBeVisible();
+    expect(await screen.findByLabelText(/coûts directs/i)).toBeVisible();
   });
 
   it("nomme l'écran sans prénom et donne la date du jour en français", () => {

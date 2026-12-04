@@ -34,7 +34,7 @@ export const STEP_TITLES: Readonly<Record<StepKey, string>> = {
   type: "Que vendez-vous ?",
   numbers: "Vos chiffres",
   result: "Résultat",
-  adjust: "Ajuster",
+  adjust: "Votre marge et le marché",
 };
 
 export interface StepSummaryInput {

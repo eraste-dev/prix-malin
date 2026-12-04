@@ -87,13 +87,13 @@ describe("aide contextuelle « ? » (E12)", () => {
   it("ne déplace pas la mise en page et se ferme sans perdre la saisie", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
+    await user.type(screen.getByLabelText(/coûts directs/i), "210");
 
     await user.click(screen.getByRole("button", { name: "Aide : coût direct" }));
     await user.keyboard("{Escape}");
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
   });
 
   it("« En savoir plus » mène à l'article", async () => {

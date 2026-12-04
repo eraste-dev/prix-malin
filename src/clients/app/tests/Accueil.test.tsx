@@ -56,7 +56,7 @@ describe("reprendre le brouillon (ACC-01)", () => {
 
     await user.click(screen.getByRole("link", { name: "Reprendre" }));
 
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
   });
 
   it("« Calculer un prix » repart d'un calcul vierge", async () => {
@@ -68,7 +68,7 @@ describe("reprendre le brouillon (ACC-01)", () => {
     await user.click(screen.getByRole("button", { name: "Calculer un prix" }));
 
     expect(window.location.hash).toBe("#/calculer");
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("");
   });
 
   it("« Tester mon prix actuel » ouvre un calcul en mode « Mon prix »", async () => {
@@ -77,8 +77,8 @@ describe("reprendre le brouillon (ACC-01)", () => {
     render(<App />);
 
     await user.click(screen.getByRole("button", { name: "Tester mon prix actuel" }));
-    await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
-    await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+    await user.type(screen.getByLabelText(/coûts directs/i), "210");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
     await user.type(screen.getByLabelText(/ventes par mois/i), "2000");
 
     expect(draft().modeResultat).toBe("monPrix");
@@ -106,6 +106,6 @@ describe("derniers prix", () => {
     await user.click(within(screen.getByRole("list", { name: /derniers prix/i })).getAllByRole("link")[0] as HTMLElement);
 
     expect(window.location.hash).toBe("#/calculer");
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
   });
 });

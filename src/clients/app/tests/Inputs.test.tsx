@@ -42,8 +42,8 @@ describe("Q1 — nom et unité de vente (EXG-02)", () => {
   it("aucun texte n'est obligatoire pour obtenir un prix", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
-    await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+    await user.type(screen.getByLabelText(/coûts directs/i), "210");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
     await fillVolume(user);
     expect(price()).toHaveTextContent("450");
   });
@@ -53,13 +53,13 @@ describe("Q2 — coût direct : Total ou Détail", () => {
   it("est en mode Total par défaut", () => {
     render(<App />);
     expect(screen.getByRole("button", { name: /détailler mes coûts/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/coûts directs/i)).toBeInTheDocument();
   });
 
   it("Total → Détail : le total devient la première ligne, sans perte (Q2-02)", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
+    await user.type(screen.getByLabelText(/coûts directs/i), "210");
 
     await user.click(screen.getByRole("button", { name: /détailler mes coûts/i }));
 
@@ -96,7 +96,7 @@ describe("Q2 — coût direct : Total ou Détail", () => {
     await user.click(screen.getByRole("button", { name: /détailler mes coûts/i }));
     await user.click(screen.getByRole("button", { name: /ajouter une ligne/i }));
     await user.type(screen.getByLabelText(/prix unitaire de la ligne 1/i), "210");
-    await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
     await fillVolume(user);
     expect(price()).toHaveTextContent("450");
   });
@@ -125,7 +125,7 @@ describe("Q2 — coût direct : Total ou Détail", () => {
 
     await user.click(screen.getByRole("button", { name: /revenir au total des coûts/i }));
 
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
   });
 });
 
@@ -167,7 +167,7 @@ describe("Q3 — charges du mois : Total ou Détail en pastilles", () => {
   it("le total des charges cochées donne le même prix que le total équivalent : 450 F", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
+    await user.type(screen.getByLabelText(/coûts directs/i), "210");
     await user.click(screen.getByRole("button", { name: /détailler mes charges/i }));
     await user.click(screen.getByRole("button", { name: "Loyer" }));
     await user.type(screen.getByLabelText(/montant : loyer/i), "100000");
@@ -194,7 +194,7 @@ describe("Q3 — charges du mois : Total ou Détail en pastilles", () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.queryByTestId("fixed-per-unit")).not.toBeInTheDocument();
-    await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
     await fillVolume(user);
     expect(screen.getByTestId("fixed-per-unit")).toHaveTextContent("110");
   });
@@ -211,7 +211,7 @@ describe("rappel « Avez-vous compté votre salaire ? » (docs/13, Q-28)", () =>
   it("apparaît, non bloquant, quand un total de charges est saisi sans rémunération", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
 
     const box = reminder();
     expect(box).toBeInTheDocument();
@@ -222,10 +222,10 @@ describe("rappel « Avez-vous compté votre salaire ? » (docs/13, Q-28)", () =>
   it("« Continuer » le ferme, et il ne revient pas pour ce calcul", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
 
     await user.click(screen.getByRole("button", { name: /continuer/i }));
-    await user.type(screen.getByLabelText(/charges du mois/i), "0");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "0");
 
     expect(reminder()).not.toBeInTheDocument();
   });
@@ -233,7 +233,7 @@ describe("rappel « Avez-vous compté votre salaire ? » (docs/13, Q-28)", () =>
   it("« L'ajouter » passe en détail avec « Ma rémunération » et place le curseur sur son montant", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+    await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
 
     await user.click(screen.getByRole("button", { name: /l'ajouter/i }));
 
@@ -266,7 +266,7 @@ describe("formulaire « Vos chiffres » simple", () => {
 
   it("l'aide « ? » est une icône à droite du libellé, sur la même ligne", () => {
     render(<App />);
-    const label = screen.getByText("Ce que ça vous coûte à chaque vente");
+    const label = screen.getByText("Coûts directs par unité");
     const row = label.parentElement as HTMLElement;
     expect(row).toContainElement(screen.getByRole("button", { name: "Aide : coût direct" }));
     expect(row.className).toMatch(/justify-between/);
@@ -298,10 +298,10 @@ describe("formulaire « Vos chiffres » simple", () => {
   it("le lien « Détailler » ne perd rien et « Revenir au total » rend le champ", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
+    await user.type(screen.getByLabelText(/coûts directs/i), "210");
     await user.click(screen.getByRole("button", { name: /détailler mes coûts/i }));
     expect(screen.queryByRole("button", { name: /détailler mes coûts/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /revenir au total des coûts/i }));
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
   });
 });

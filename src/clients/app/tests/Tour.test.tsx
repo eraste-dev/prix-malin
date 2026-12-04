@@ -103,7 +103,7 @@ describe("la visite", () => {
     await next(user);
 
     expect(window.location.hash).toBe("#/calculer");
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("");
     expect(popover()).toBeNull();
   });
 

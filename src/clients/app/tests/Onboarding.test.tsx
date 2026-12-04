@@ -129,7 +129,7 @@ describe("les trois cartes", () => {
     await user.click(screen.getByRole("button", { name: "Commencer" }));
 
     expect(window.location.hash).toBe("#/calculer");
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("");
     expect(settings().onboardingSeen).toBeGreaterThanOrEqual(1);
   });
 });
@@ -193,6 +193,6 @@ describe("revoir la présentation (ONB-05)", () => {
     await user.click(screen.getByRole("button", { name: "Passer" }));
     await user.click(screen.getByRole("link", { name: "Reprendre" }));
 
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
   });
 });

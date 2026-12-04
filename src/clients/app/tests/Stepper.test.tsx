@@ -10,8 +10,8 @@ import { computeStepStatuses, describeSteps } from "../src/lib/steps";
 type User = ReturnType<typeof userEvent.setup>;
 
 async function fillBissap(user: User) {
-  await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
-  await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+  await user.type(screen.getByLabelText(/coûts directs/i), "210");
+  await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
   await user.type(screen.getByLabelText(/ventes par mois/i), "2000");
 }
 
@@ -113,7 +113,7 @@ const nodeClass = (index: number): string => node(index).firstElementChild?.getA
 describe("Stepper vertical", () => {
   it("affiche quatre étapes nommées, dans l'ordre", () => {
     render(<App />);
-    const titles = ["Que vendez-vous ?", "Vos chiffres", "Résultat", "Ajuster"];
+    const titles = ["Que vendez-vous ?", "Vos chiffres", "Résultat", "Votre marge et le marché"];
     for (const title of titles) {
       expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     }

@@ -7,8 +7,8 @@ import { App } from "../src/App";
 type User = ReturnType<typeof userEvent.setup>;
 
 async function fillBissap(user: User) {
-  await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
-  await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+  await user.type(screen.getByLabelText(/coûts directs/i), "210");
+  await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
   await user.type(screen.getByLabelText(/ventes par mois/i), "2000");
 }
 

@@ -60,13 +60,13 @@ export function ChargeLines({
         </Button>
       </div>
 
-      <ul className="grid list-none gap-4 p-0">
+      <ul className="grid list-none gap-0 divide-y divide-border rounded-2xl border border-border p-0 empty:border-0">
         {lines.map((line) => {
           const custom = !isPreset(line.label);
           if (custom) customRank += 1;
           const name = line.label === "" ? `charge ${customRank}` : line.label;
           return (
-            <li key={line.id} className="grid gap-4 rounded-2xl bg-muted/60 p-4">
+            <li key={line.id} className="grid gap-4 p-4">
               {custom && (
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">

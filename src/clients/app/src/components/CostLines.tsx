@@ -22,11 +22,16 @@ interface CostLinesProps {
 export function CostLines({ lines, suggestions, total, focusId, onAdd, onUpdate, onRemove }: CostLinesProps) {
   return (
     <div className="grid gap-4">
-      <ul className="grid list-none gap-4 p-0">
+      {lines.length > 0 && (
+        <p aria-hidden="true" className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          Élément · Qté · Prix unit. (F) · Total
+        </p>
+      )}
+      <ul className="grid list-none gap-0 divide-y divide-border rounded-2xl border border-border p-0 empty:border-0">
         {lines.map((line, index) => {
           const rank = index + 1;
           return (
-            <li key={line.id} className="grid gap-4 rounded-2xl bg-muted/60 p-4">
+            <li key={line.id} className="grid gap-3 p-3">
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <TextField
@@ -66,6 +71,12 @@ export function CostLines({ lines, suggestions, total, focusId, onAdd, onUpdate,
                   onChange={(unitPrice) => onUpdate(line.id, { unitPrice: unitPrice ?? 0 })}
                 />
               </div>
+              <p className="flex justify-between gap-4 text-sm text-muted-foreground">
+                <span>Total</span>
+                <span data-testid={`cost-line-total-${rank}`} className="font-semibold text-foreground tabular-nums">
+                  {formatMoney(line.quantity * line.unitPrice)} F
+                </span>
+              </p>
             </li>
           );
         })}

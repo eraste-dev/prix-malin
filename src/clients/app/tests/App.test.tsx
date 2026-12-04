@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "../src/App";
 
-const costField = () => screen.getByLabelText(/ce que ça vous coûte/i);
-const fixedField = () => screen.getByLabelText(/charges du mois/i);
+const costField = () => screen.getByLabelText(/coûts directs/i);
+const fixedField = () => screen.getByLabelText(/charges fixes du mois/i);
 const volumeField = () => screen.getByLabelText(/ventes par mois/i);
 
 describe("App — premier prix en trois nombres", () => {

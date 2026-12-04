@@ -7,8 +7,8 @@ import { App } from "../src/App";
 type User = ReturnType<typeof userEvent.setup>;
 
 async function fillBissap(user: User) {
-  await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
-  await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+  await user.type(screen.getByLabelText(/coûts directs/i), "210");
+  await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
   await user.type(screen.getByLabelText(/ventes par mois/i), "2000");
 }
 
@@ -66,7 +66,7 @@ describe("Q1 — type d'activité", () => {
 
     await user.click(typeGroup().getByRole("radio", { name: /prestation/i }));
 
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
     // Le séparateur de milliers de fr-FR est une espace fine insécable.
     expect((screen.getByLabelText(/ventes par mois/i) as HTMLInputElement).value).toMatch(/^2\D000$/);
   });

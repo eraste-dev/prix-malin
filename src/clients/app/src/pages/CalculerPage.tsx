@@ -29,7 +29,7 @@ import { chargesTotalOf, directTotalOf, type ResultMode } from "../lib/model";
 import { BEAT } from "../lib/motion";
 import { computeOutcome, type OutcomeResult } from "../lib/outcome";
 import { buildSummary, defaultPriceName } from "../lib/share";
-import { withSharedCharges } from "../lib/shared";
+import { pinnedPercent, withSharedCharges, type ShareProduct } from "../lib/shared";
 import { computeStepStatuses, describeSteps, STEP_TITLES } from "../lib/steps";
 import { useActivityCharges, useCalc, usePrices, useStores } from "../lib/storeContext";
 import { sharedTotalOf } from "../lib/stores";
@@ -56,14 +56,19 @@ export function CalculerPage() {
   // Charges partagées (E10) : si elles viennent de l'activité, le moteur reçoit la part de ce produit.
   const sharedTotal = useActivityCharges((state) => sharedTotalOf(state.charges));
   const prices = usePrices((state) => state.prices);
-  const otherVolumes = useMemo(
+  const percents = useActivityCharges((state) => state.percents);
+  const others = useMemo<readonly ShareProduct[]>(
     () =>
-      prices.flatMap((price) =>
-        price.id === linkedPriceId || price.calcul.volume === null ? [] : [price.calcul.volume],
-      ),
-    [prices, linkedPriceId],
+      prices
+        .filter((price) => price.id !== linkedPriceId)
+        .map((price) => ({ volume: price.calcul.volume, percent: pinnedPercent(percents, price.id) })),
+    [prices, linkedPriceId, percents],
   );
-  const effective = useMemo(() => withSharedCharges(calcul, sharedTotal, otherVolumes), [calcul, sharedTotal, otherVolumes]);
+  const ownPercent = pinnedPercent(percents, linkedPriceId);
+  const effective = useMemo(
+    () => withSharedCharges(calcul, sharedTotal, others, ownPercent),
+    [calcul, sharedTotal, others, ownPercent],
+  );
 
   const outcome = useMemo(() => computeOutcome(effective), [effective]);
   // Les étapes se débloquent quand un prix est calculable, quel que soit le mode affiché.
@@ -98,7 +103,7 @@ export function CalculerPage() {
     ) : null;
   const sharedBlock = (
     <div className="grid gap-4">
-      <p className="text-base font-semibold">Vos charges du mois</p>
+      <p className="text-base font-semibold">Charges fixes du mois</p>
       <p className="flex flex-wrap justify-between gap-x-4 gap-y-1">
         <span>Votre part des charges partagées</span>
         {calcul.volume === null ? (
@@ -206,8 +211,8 @@ export function CalculerPage() {
                   {coutDirect.mode === "total" ? (
                     <AmountField
                       id="cost"
-                      label="Ce que ça vous coûte à chaque vente"
-                      hint="Comptez tout ce que vous dépensez pour une vente : matières, emballage, transport."
+                      label="Coûts directs par unité"
+                      hint="Tout ce que vous dépensez à chaque fois que vous vendez une unité : matières, emballage, transport."
                       example="210"
                       unit="FCFA"
                       beat={BEAT.field1}
@@ -217,7 +222,7 @@ export function CalculerPage() {
                     />
                   ) : (
                     <Expand className="grid gap-4">
-                      <FieldHeader title="Ce que ça vous coûte à chaque vente" help={costHelp} />
+                      <FieldHeader title="Coûts directs par unité" help={costHelp} />
                       <CostLines
                         lines={coutDirect.lignes}
                         suggestions={activity.costSuggestions}
@@ -244,7 +249,7 @@ export function CalculerPage() {
                     {chargesFixes.mode === "total" ? (
                       <AmountField
                         id="fixed"
-                        label="Vos charges du mois"
+                        label="Charges fixes du mois"
                         hint="Loyer, électricité, transport… et votre salaire."
                         example="220 000"
                         unit="FCFA"
@@ -255,7 +260,7 @@ export function CalculerPage() {
                       />
                     ) : (
                       <Expand className="grid gap-4">
-                        <FieldHeader title="Vos charges du mois" help={chargesHelp} />
+                        <FieldHeader title="Charges fixes du mois" help={chargesHelp} />
                         <ChargeLines
                           lines={chargesFixes.lignes}
                           total={fixed}
@@ -328,7 +333,8 @@ export function CalculerPage() {
                 {result !== null ? (
                   <>
                     <Tip tipKey="result">
-                      Essayez une autre marge : changez-la dans « Ajuster » et regardez le prix bouger.
+                      Essayez une autre marge : changez-la dans « Votre marge et le marché » et regardez le prix
+                      bouger.
                     </Tip>
                     <ResultCard result={result} calcul={effective} />
                     <div className="flex flex-wrap gap-2">

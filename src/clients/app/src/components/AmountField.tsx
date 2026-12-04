@@ -80,7 +80,7 @@ export function AmountField({
           placeholder={example === undefined ? undefined : `ex. ${example}`}
           value={formatAmount(value)}
           onChange={handleChange}
-          className={cn("h-12 rounded-xl pr-20 text-xl tabular-nums md:text-xl")}
+          className={cn("h-12 rounded-xl text-xl tabular-nums md:text-xl", unit !== undefined && "pr-20")}
         />
         {unit !== undefined && (
           <span

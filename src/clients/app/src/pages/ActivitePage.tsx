@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChargeLines } from "../components/ChargeLines";
 import { PageHeader } from "../components/PageHeader";
 import { ShareList, type ProductShare } from "../components/ShareList";
-import { sharedShare } from "../lib/shared";
+import { allocateShare, pinnedPercent } from "../lib/shared";
 import { useActivityCharges, usePrices, useStores } from "../lib/storeContext";
 import { sharedTotalOf } from "../lib/stores";
 
@@ -15,17 +15,24 @@ export function ActivitePage() {
   const actions = stores.activity.getState();
   const total = sharedTotalOf(charges);
 
-  const withVolume = prices.flatMap((price) =>
-    price.calcul.volume === null ? [] : [{ id: price.id, nom: price.nom, volume: price.calcul.volume }],
-  );
+  const percents = useActivityCharges((state) => state.percents);
 
-  const shares: readonly ProductShare[] = withVolume.map((product) => {
-    const others = withVolume.filter((other) => other.id !== product.id).map((other) => other.volume);
-    const amount = sharedShare(total, product.volume, others) ?? 0;
+  // Un produit entre dans la répartition s'il a des ventes ou si sa part est fixée à la main.
+  const products = prices.flatMap((price) => {
+    const percent = pinnedPercent(percents, price.id);
+    return price.calcul.volume === null && percent === null
+      ? []
+      : [{ id: price.id, nom: price.nom, volume: price.calcul.volume, percent }];
+  });
+
+  const shares: readonly ProductShare[] = products.map((product) => {
+    const others = products.filter((other) => other.id !== product.id);
+    const amount = allocateShare(total, product, others) ?? 0;
     return {
       id: product.id,
       name: product.nom === "" ? "Sans nom" : product.nom,
       volume: product.volume,
+      pinnedPercent: product.percent,
       amount,
       percent: total > 0 ? Math.round((amount / total) * 1000) / 10 : 0,
     };
@@ -56,8 +63,8 @@ export function ActivitePage() {
       {total > 0 && (
         <section aria-label="Répartition" className="grid gap-3">
           <h2 className="text-xl font-light">Répartition</h2>
-          {withVolume.length > 0 ? (
-            <ShareList shares={shares} />
+          {products.length > 0 ? (
+            <ShareList shares={shares} onPercentChange={actions.setPercent} />
           ) : (
             <p className="rounded-3xl bg-card p-5 text-muted-foreground">
               {prices.length === 0

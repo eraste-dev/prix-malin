@@ -35,7 +35,7 @@ describe("nouvelle version", () => {
     const user = userEvent.setup();
     pwa.needRefresh = true;
     render(<App />);
-    await user.click(screen.getByLabelText(/ce que ça vous coûte/i));
+    await user.click(screen.getByLabelText(/coûts directs/i));
     await user.keyboard("21");
 
     // Le message se retire avec une courte animation de sortie : on attend qu'il ait disparu.

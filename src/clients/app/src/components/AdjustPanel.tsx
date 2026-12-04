@@ -32,7 +32,7 @@ const VAT_BASES = [
   { value: "TTC", label: "TTC" },
 ] as const;
 
-/** Contenu de l'étape « Ajuster » (docs/15 E06, niveau 2) : chaque réglage recalcule le prix aussitôt. */
+/** Contenu de l'étape « Votre marge et le marché » (docs/15 E06, niveau 2) : chaque réglage recalcule le prix aussitôt. */
 export function AdjustPanel() {
   const stores = useStores();
   const calcul = useCalc((state) => state.calcul);

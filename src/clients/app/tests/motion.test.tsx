@@ -23,8 +23,8 @@ const increasing = (values: readonly number[]): boolean =>
   values.every((value, index) => index === 0 || value > values[index - 1]!);
 
 async function fillBissap(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
-  await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+  await user.type(screen.getByLabelText(/coûts directs/i), "210");
+  await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
   await user.type(screen.getByLabelText(/ventes par mois/i), "2000");
 }
 
@@ -127,10 +127,10 @@ describe("Chorégraphie : chaque élément s'anime séparément, dans un ordre c
   it("formulaire : libellé puis champ, question après question, de haut en bas", () => {
     render(<App />);
     const order = [
-      screen.getByText(/ce que ça vous coûte/i),
-      screen.getByLabelText(/ce que ça vous coûte/i).parentElement,
-      screen.getByText(/charges du mois/i),
-      screen.getByLabelText(/charges du mois/i).parentElement,
+      screen.getByText(/coûts directs/i),
+      screen.getByLabelText(/coûts directs/i).parentElement,
+      screen.getByText(/charges fixes du mois/i),
+      screen.getByLabelText(/charges fixes du mois/i).parentElement,
       screen.getByText(/ventes par mois/i),
       screen.getByLabelText(/ventes par mois/i).parentElement,
     ];

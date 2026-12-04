@@ -80,7 +80,7 @@ describe("rouvrir un prix", () => {
     await user.click(within(rows()[0] as HTMLElement).getByRole("link", { name: /jus de bissap/i }));
 
     expect(window.location.hash).toBe("#/calculer");
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("210");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
     expect(screen.getByTestId("price")).toHaveTextContent("450");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByRole("button", { name: "Mettre à jour" })).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("actions", () => {
     await user.click(screen.getByRole("button", { name: /nouveau calcul/i }));
 
     expect(window.location.hash).toBe("#/calculer");
-    expect(screen.getByLabelText(/ce que ça vous coûte/i)).toHaveValue("");
+    expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("");
   });
 });
 

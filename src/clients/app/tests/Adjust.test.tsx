@@ -5,8 +5,8 @@ import { App } from "../src/App";
 
 /** Panneau « Ajuster » de l'écran Résultat (docs/15 E06, niveau 2). Marge : RG-04. Frais : Q-07. */
 async function fillBissap(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText(/ce que ça vous coûte/i), "210");
-  await user.type(screen.getByLabelText(/charges du mois/i), "220000");
+  await user.type(screen.getByLabelText(/coûts directs/i), "210");
+  await user.type(screen.getByLabelText(/charges fixes du mois/i), "220000");
   await user.type(screen.getByLabelText(/ventes par mois/i), "2000");
 }
 
