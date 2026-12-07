@@ -153,20 +153,23 @@ describe("Chorégraphie : chaque élément s'anime séparément, dans un ordre c
     expect(increasing(order.map(delayOf))).toBe(true);
   });
 
-  it("navigation basse : les onglets apparaissent de gauche à droite (trois rangs pour cinq onglets)", () => {
+  it("navigation basse : les onglets et le bouton « Plus » apparaissent de gauche à droite", () => {
     render(<App />);
-    const tabs = ["Accueil", "Calculer", "Mes prix", "Comprendre", "Réglages"].map((name) =>
+    const tabs = ["Accueil", "Calculer", "Mes prix"].map((name) =>
       delayOf(screen.getByRole("link", { name }).closest("li")),
     );
+    const more = delayOf(screen.getByRole("button", { name: "Plus" }).closest("li"));
+    const delays = [...tabs, more];
     // Les rangs sont plafonnés à trois (docs/16) : les derniers onglets partagent le dernier rang.
-    expect(tabs.every((delay, index) => index === 0 || delay >= tabs[index - 1]!)).toBe(true);
-    expect(tabs[0]).toBeLessThan(tabs.at(-1)!);
+    expect(delays.every((delay, index) => index === 0 || delay >= delays[index - 1]!)).toBe(true);
+    expect(delays[0]).toBeLessThan(delays.at(-1)!);
   });
 
   it("réglages : chaque carte de thème entre à son tour (les sections ont leur propre geste)", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("link", { name: "Réglages" }));
+    await user.click(screen.getByRole("button", { name: "Plus" }));
+    await user.click(screen.getByRole("menuitem", { name: "Réglages" }));
     const order = ["Système", "Clair", "Sombre"].map((name) => screen.getByRole("radio", { name }).closest("label"));
     expect(increasing(order.map(delayOf))).toBe(true);
   });

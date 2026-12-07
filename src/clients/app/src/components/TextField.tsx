@@ -43,7 +43,7 @@ export function TextField({
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={cn("h-12 rounded-xl text-xl md:text-xl", className)}
+        className={cn("h-12 rounded-xl text-xl md:text-xl truncate", className)}
       />
     </div>
   );

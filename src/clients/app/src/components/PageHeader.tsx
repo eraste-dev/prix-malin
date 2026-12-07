@@ -28,7 +28,8 @@ export function PageHeader({ children }: PageHeaderProps) {
           {children}
         </Reveal>
       </div>
-      <Reveal beat={BEAT.top} sub={1} className="shrink-0">
+      {/* Même bouton, fixé dans la barre du haut à `lg` (navbar) plutôt que dupliqué (docs/ui-ux). */}
+      <Reveal beat={BEAT.top} sub={1} className="shrink-0 lg:fixed lg:top-3 lg:right-6 lg:z-20">
         <ThemeButton effective={effective} onToggle={toggle} />
       </Reveal>
     </header>

@@ -10,16 +10,19 @@ describe("Navigation basse", () => {
     expect(screen.getByLabelText(/coûts directs/i)).toBeVisible();
   });
 
-  it("propose les cinq pages : Accueil, Calculer, Mes prix, Comprendre, Réglages", () => {
+  it("propose trois pages directes, et Comprendre/Réglages derrière « Plus »", async () => {
+    const user = userEvent.setup();
     render(<App />);
     const nav = screen.getByRole("navigation", { name: /principale/i });
     expect(Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("aria-label"))).toEqual([
       "Accueil",
       "Calculer",
       "Mes prix",
-      "Comprendre",
-      "Réglages",
     ]);
+
+    await user.click(screen.getByRole("button", { name: "Plus" }));
+    expect(screen.getByRole("menuitem", { name: "Comprendre" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Réglages" })).toBeVisible();
   });
 
   it("ouvre les réglages (thème) et revient au calcul sans perdre la saisie", async () => {
@@ -27,10 +30,11 @@ describe("Navigation basse", () => {
     render(<App />);
     await user.type(screen.getByLabelText(/coûts directs/i), "210");
 
-    await user.click(screen.getByRole("link", { name: "Réglages" }));
+    await user.click(screen.getByRole("button", { name: "Plus" }));
+    await user.click(screen.getByRole("menuitem", { name: "Réglages" }));
     expect(screen.getByRole("radiogroup", { name: "Thème" })).toBeVisible();
     expect(screen.queryByLabelText(/coûts directs/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Réglages" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Plus" })).toHaveAttribute("aria-current", "page");
 
     await user.click(screen.getByRole("link", { name: "Calculer" }));
     expect(screen.getByLabelText(/coûts directs/i)).toHaveValue("210");
@@ -39,7 +43,8 @@ describe("Navigation basse", () => {
   it("le bouton retour du navigateur ramène à la page précédente", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("link", { name: "Réglages" }));
+    await user.click(screen.getByRole("button", { name: "Plus" }));
+    await user.click(screen.getByRole("menuitem", { name: "Réglages" }));
     expect(screen.getByRole("radiogroup", { name: "Thème" })).toBeVisible();
 
     window.history.back();

@@ -36,7 +36,7 @@ function Layout() {
         id="contenu"
         tabIndex={-1}
         className={cn(
-          "mx-auto grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-6 pb-32 outline-none",
+          "mx-auto grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-6 pb-32 outline-none lg:pt-24 lg:pb-16",
           isCalculer ? "max-w-xl md:max-w-2xl lg:max-w-[1200px]" : "max-w-xl md:max-w-2xl lg:max-w-3xl",
         )}
       >

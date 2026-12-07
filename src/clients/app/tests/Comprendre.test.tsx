@@ -18,10 +18,10 @@ describe("liste des articles", () => {
     }
   });
 
-  it("est la page active de la barre de navigation", () => {
+  it("est la page active de la barre de navigation (bouton « Plus »)", () => {
     window.location.hash = "#/comprendre";
     render(<App />);
-    expect(screen.getByRole("link", { name: "Comprendre" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Plus" })).toHaveAttribute("aria-current", "page");
   });
 });
 
