@@ -10,7 +10,7 @@ const { version } = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "p
 };
 
 /** Couleurs de la marque (docs/ui-ux/DESIGN.md) : le fond sable pour le thème clair. */
-const BACKGROUND = "#F6EFE7";
+const BACKGROUND = "#F4F4F5";
 
 export default defineConfig(({ mode }) => {
   const testing = mode === "test";
@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
                 ],
               },
               workbox: {
-                globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+                globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,webp}"],
                 cleanupOutdatedCaches: true,
                 navigateFallback: "index.html",
               },

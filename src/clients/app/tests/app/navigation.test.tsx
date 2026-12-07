@@ -10,7 +10,7 @@ describe("Navigation basse", () => {
     expect(screen.getByLabelText(/coûts directs/i)).toBeVisible();
   });
 
-  it("propose trois pages directes, et Comprendre/Réglages derrière « Plus »", async () => {
+  it("propose trois pages directes, et Guides/Préférences derrière « Plus »", async () => {
     const user = userEvent.setup();
     render(<App />);
     const nav = screen.getByRole("navigation", { name: /principale/i });
@@ -21,8 +21,8 @@ describe("Navigation basse", () => {
     ]);
 
     await user.click(screen.getByRole("button", { name: "Plus" }));
-    expect(screen.getByRole("menuitem", { name: "Comprendre" })).toBeVisible();
-    expect(screen.getByRole("menuitem", { name: "Réglages" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Guides" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Préférences" })).toBeVisible();
   });
 
   it("ouvre les réglages (thème) et revient au calcul sans perdre la saisie", async () => {
@@ -31,7 +31,7 @@ describe("Navigation basse", () => {
     await user.type(screen.getByLabelText(/coûts directs/i), "210");
 
     await user.click(screen.getByRole("button", { name: "Plus" }));
-    await user.click(screen.getByRole("menuitem", { name: "Réglages" }));
+    await user.click(screen.getByRole("menuitem", { name: "Préférences" }));
     expect(screen.getByRole("radiogroup", { name: "Thème" })).toBeVisible();
     expect(screen.queryByLabelText(/coûts directs/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Plus" })).toHaveAttribute("aria-current", "page");
@@ -44,7 +44,7 @@ describe("Navigation basse", () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Plus" }));
-    await user.click(screen.getByRole("menuitem", { name: "Réglages" }));
+    await user.click(screen.getByRole("menuitem", { name: "Préférences" }));
     expect(screen.getByRole("radiogroup", { name: "Thème" })).toBeVisible();
 
     window.history.back();

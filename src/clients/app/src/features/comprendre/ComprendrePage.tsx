@@ -19,7 +19,7 @@ export function ComprendrePage() {
 function ArticleList() {
   return (
     <>
-      <PageHeader>Comprendre</PageHeader>
+      <PageHeader>Guides</PageHeader>
       <GuidePath articles={ARTICLES} />
     </>
   );
@@ -37,7 +37,7 @@ function ArticleView({ slug }: { readonly slug: string }) {
   if (article === undefined) {
     return (
       <>
-        <PageHeader>Comprendre</PageHeader>
+        <PageHeader>Guides</PageHeader>
         <p>Cet article n'existe pas.</p>
         <BackLink />
       </>

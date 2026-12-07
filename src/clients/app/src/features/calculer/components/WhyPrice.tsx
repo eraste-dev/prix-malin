@@ -24,15 +24,17 @@ export function WhyPrice({ data, volume, targetMarginPct, feePct, roundingStep }
   const detailsRef = useRef<HTMLDivElement>(null);
   const rounded = data.priceExclVat > data.rawPrice;
 
-  // Le chevron pivote (GSAP) ; sans mouvement, il prend sa position d'emblée.
+  // Le chevron pivote (GSAP) ; sans mouvement, il prend sa position d'emblée (aucun style en ligne tant qu'il est replié, MOV-01).
   useGSAP(
     () => {
       if (chevronRef.current === null) return;
       const rotation = open ? 180 : 0;
       if (motionAllowed()) {
         gsap.to(chevronRef.current, { rotation, duration: DISCLOSURE.chevronDuration, ease: "power2.out" });
-      } else {
+      } else if (rotation !== 0) {
         chevronRef.current.style.transform = `rotate(${rotation}deg)`;
+      } else if (chevronRef.current.hasAttribute("style")) {
+        chevronRef.current.style.removeProperty("transform");
       }
     },
     { dependencies: [open], scope: chevronRef },

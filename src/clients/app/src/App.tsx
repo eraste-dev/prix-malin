@@ -1,7 +1,8 @@
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
-import { BottomNav } from "@/app/BottomNav";
+import { AppNav } from "@/app/AppNav";
+import { SiteFooter } from "@/app/footer/SiteFooter";
 import { IntegrityBanners } from "@/app/IntegrityBanners";
 import { PwaStatus } from "@/app/PwaStatus";
 import { AppErrorBoundary } from "@/app/AppErrorBoundary";
@@ -12,16 +13,22 @@ import { ComprendrePage } from "@/features/comprendre/ComprendrePage";
 import { ExamplePage } from "@/features/calculer/example/ExamplePage";
 import { MesPrixPage } from "@/features/mes-prix/MesPrixPage";
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
+import { ComparerPage } from "@/features/comparer/ComparerPage";
 import { ReglagesPage } from "@/features/reglages/ReglagesPage";
 import type { StorageAdapter } from "@/data/storage";
-import { StoreProvider, useSettings } from "@/data/storeContext";
+import { StoreProvider } from "@/data/storeContext";
+import { Container } from "@/shared/layout/Container";
 import { ThemeProvider, useThemeContext } from "@/shared/theme/themeContext";
 
 /** Cadre commun des pages : colonne de contenu et barre de navigation flottante. */
 function Layout() {
   const { effective } = useThemeContext();
-  // Calculer seul va plus loin à `lg` : deux zones côte à côte (docs/16 « Étendue », RSP-02 ; DESIGN.md Layout).
-  const isCalculer = useLocation().pathname.startsWith("/calculer");
+  const { pathname } = useLocation();
+  // Calculer va plus loin à `lg` : deux zones (docs/16 « Étendue », RSP-02) ; l'Accueil est pleine largeur (DESIGN.md Layout).
+  const isHome = pathname === "/";
+  const isWide = pathname.startsWith("/calculer");
+  // Écrans de tâche (Calculer, exemple guidé) : pas de pied de page, le rail fixe et le résultat collant l'ignorent.
+  const hasFooter = !pathname.startsWith("/calculer") && !pathname.startsWith("/exemple");
   return (
     <>
       {/* Lien d'évitement : un bouton, car une ancre « #contenu » changerait l'adresse du routeur (ADR-0014). */}
@@ -36,14 +43,26 @@ function Layout() {
         id="contenu"
         tabIndex={-1}
         className={cn(
-          "mx-auto grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-6 pb-32 outline-none lg:pt-24 lg:pb-16",
-          isCalculer ? "max-w-xl md:max-w-2xl lg:max-w-[1200px]" : "max-w-xl md:max-w-2xl lg:max-w-3xl",
+          "outline-none",
+          isHome
+            ? "grid grid-cols-[minmax(0,1fr)]"
+            : "mx-auto grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-6 lg:pt-24",
+            hasFooter ? (isHome ? "pb-0" : "pb-12") : "pb-32 lg:pb-16",
+          !isHome && (isWide ? "max-w-xl md:max-w-2xl lg:max-w-[1200px]" : "max-w-xl md:max-w-2xl lg:max-w-3xl"),
         )}
       >
-        <IntegrityBanners />
+        {isHome ? (
+          // Pleine largeur : le hero déborde du conteneur ; les avertissements gardent le conteneur du site.
+          <Container className="pt-6 empty:hidden lg:pt-24">
+            <IntegrityBanners />
+          </Container>
+        ) : (
+          <IntegrityBanners />
+        )}
         <Outlet />
       </main>
-      <BottomNav />
+      {hasFooter && <SiteFooter continuesLanding={isHome} />}
+      <AppNav />
       <PwaStatus />
       {/* Messages d'état discrets (« Prix enregistré »), 16 px comme le reste (NFR-07). */}
       <Toaster position="top-center" theme={effective} toastOptions={{ style: { fontSize: "1rem" } }} />
@@ -51,18 +70,12 @@ function Layout() {
   );
 }
 
-/** Premier lancement : la présentation d'abord (docs/14) ; ensuite, l'accueil. */
-function HomeGate() {
-  const needsOnboarding = useSettings((state) => state.needsOnboarding());
-  return needsOnboarding ? <Navigate to="/bienvenue" replace /> : <AccueilPage />;
-}
-
 function AppRoutes() {
   return (
     <Routes>
       <Route path="bienvenue" element={<OnboardingPage />} />
       <Route element={<Layout />}>
-        <Route index element={<HomeGate />} />
+        <Route index element={<AccueilPage />} />
         <Route path="calculer" element={<CalculerPage />} />
         <Route path="exemple" element={<ExamplePage />} />
         <Route path="prix" element={<MesPrixPage />} />
@@ -70,6 +83,7 @@ function AppRoutes() {
         <Route path="comprendre" element={<ComprendrePage />} />
         <Route path="comprendre/:slug" element={<ComprendrePage />} />
         <Route path="reglages" element={<ReglagesPage />} />
+        <Route path="comparer" element={<ComparerPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

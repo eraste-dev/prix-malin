@@ -169,7 +169,7 @@ describe("Chorégraphie : chaque élément s'anime séparément, dans un ordre c
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Plus" }));
-    await user.click(screen.getByRole("menuitem", { name: "Réglages" }));
+    await user.click(screen.getByRole("menuitem", { name: "Préférences" }));
     const order = ["Système", "Clair", "Sombre"].map((name) => screen.getByRole("radio", { name }).closest("label"));
     expect(increasing(order.map(delayOf))).toBe(true);
   });

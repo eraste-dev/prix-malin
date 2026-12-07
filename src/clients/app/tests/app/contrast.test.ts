@@ -64,6 +64,19 @@ describe.each(THEMES)("Carte résultat (surface blanche), thème %s", (_name, th
   });
 });
 
+describe.each(THEMES)("Hero de l'Accueil (scène sombre), thème %s", (_name, theme) => {
+  it("le texte « hero-foreground » sur « hero » : ≥ 4,5", () => {
+    expect(LIGHT.hero).toBeDefined(); // un seul jeu de valeurs : le thème sombre l'hérite
+    expect(ratio(rgb(theme["hero-foreground"] ?? LIGHT["hero-foreground"]!), rgb(theme.hero ?? LIGHT.hero!))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("le texte à 80 % (liens de la barre) reste ≥ 4,5 sur la scène", () => {
+    const hero = rgb(theme.hero ?? LIGHT.hero!);
+    const soft = mix(rgb(theme["hero-foreground"] ?? LIGHT["hero-foreground"]!), hero, 0.8);
+    expect(ratio(soft, hero)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe("styles.css : plus d'animation maison (ADR-0011, GSAP)", () => {
   it("ne définit ni @keyframes ni animation personnalisée : le mouvement vient de GSAP", () => {
     expect(CSS).not.toMatch(/@keyframes/);

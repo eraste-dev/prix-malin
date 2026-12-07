@@ -10,7 +10,7 @@ describe("liste des articles", () => {
   it("affiche chaque article en carte : titre et résumé, avec son adresse", () => {
     window.location.hash = "#/comprendre";
     render(<App />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/comprendre/i);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/guides/i);
     for (const article of ARTICLES) {
       const link = screen.getByRole("link", { name: new RegExp(article.title, "i") });
       expect(link).toHaveAttribute("href", `#/comprendre/${article.slug}`);
@@ -36,7 +36,7 @@ describe("un article", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("La marge");
     expect(screen.getByText(/pourcentage du prix de vente/i)).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: /tous les articles/i }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/comprendre/i);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/guides/i);
   });
 
   it("donne un exemple générique, étiqueté, quand il n'y a pas encore de calcul", () => {

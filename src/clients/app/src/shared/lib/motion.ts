@@ -103,6 +103,26 @@ export const HOME = {
   cardStagger: 0.08,
 } as const;
 
+/** Titre du hero : chaque ligne monte depuis un masque (durées en s). */
+export const HERO_TITLE = { lineDuration: 0.9, lineStagger: 0.14, baseDelay: 0.1 } as const;
+
+/**
+ * Bloc « Pensé pour le marché », déclenché une fois quand le haut du bloc atteint 80 % de l'écran : les cartes montent, les cercles s'élargissent, les
+ * pastilles apparaissent (durées en s).
+ */
+export const SHOWCASE = {
+  startAt: "top 80%",
+  cardPx: 32,
+  cardDuration: 0.6,
+  cardStagger: 0.12,
+  chipDuration: 0.4,
+  chipStagger: 0.08,
+  ringsFrom: 0.85,
+  ringsDuration: 0.9,
+  orbitSeconds: 48,
+  ringSeconds: 70,
+} as const;
+
 /** Carrousel de conseils de l'accueil : un conseil toutes les 7 s, glissement de 32 px (durées en s). */
 export const TIP = { intervalMs: 7000, slidePx: 32, duration: 0.4 } as const;
 
@@ -136,3 +156,18 @@ export function motionAllowed(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
   return !window.matchMedia(REDUCE_QUERY).matches;
 }
+
+/**
+ * Exemple vivant de l’accueil (« Un prix, et pourquoi »), en secondes : un faux curseur remplit trois champs puis la
+ * carte résultat s’éclaire, avant l’exemple suivant.
+ */
+export const LIVE_EXAMPLE = {
+  moveSeconds: 0.7,
+  typeSecondsPerChar: 0.12,
+  revealSeconds: 0.5,
+  holdSeconds: 4,
+  dimmedOpacity: 0.25,
+} as const;
+
+/** Fond de l'appel final : parallaxe liée au défilement (`scrub`, en s de rattrapage) et flottement lent des étiquettes. */
+export const PARALLAX = { scrub: 0.6, floatSeconds: 6, floatPx: 12, travelPct: 28 } as const;

@@ -6,7 +6,7 @@ import { STORAGE_KEYS } from "@/data/storage";
 import { bissap, seedDraft } from "../helpers";
 
 /** Onboarding (docs/14, ONB-01 à ONB-06) et exemple guidé. Aucune demande de compte, de notification ni de position. */
-function firstLaunch(hash = "#/") {
+function firstLaunch(hash = "#/bienvenue") {
   localStorage.clear();
   window.location.hash = hash;
 }

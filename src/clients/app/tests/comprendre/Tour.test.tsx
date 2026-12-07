@@ -179,9 +179,9 @@ describe("où trouver la visite", () => {
     expect(screen.getByRole("link", { name: /visite guidée/i })).toHaveAttribute("href", "#/exemple");
   });
 
-  it("Accueil, sans prix enregistré : un lien « Voir la visite guidée »", () => {
+  it("Accueil : un lien « Voir l'exemple guidé » mène à l'exemple", () => {
     window.location.hash = "#/";
     render(<App />);
-    expect(screen.getByRole("link", { name: /voir la visite guidée/i })).toHaveAttribute("href", "#/exemple");
+    expect(screen.getByRole("link", { name: /voir l'exemple guidé$/i })).toHaveAttribute("href", "#/exemple");
   });
 });

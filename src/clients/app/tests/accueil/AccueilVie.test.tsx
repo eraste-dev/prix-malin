@@ -7,6 +7,10 @@ import { HOME, ONBOARD } from "@/shared/lib/motion";
 import { bissap, seedDraft, seedPrices } from "../helpers";
 import { setReducedMotion } from "../motionEnv";
 
+/** Ces tests vérifient l'illustration de repli : on rend l'accueil sans les médias réels. */
+vi.mock("@/features/accueil/landing/media", () => ({ LANDING_MEDIA: { hero: undefined, field: undefined } }));
+
+
 /**
  * Accueil vivant (E01, DESIGN.md « Accueil ») : l'étal avec l'étiquette du dernier prix, « Reprendre » à trois
  * segments, les derniers prix en carrousel. Les gestes sont en GSAP (ADR-0011) ; sous « réduire les animations »
@@ -32,13 +36,13 @@ describe("l'étal de l'accueil", () => {
     expect(screen.getByRole("img", { name: /étal.*pas encore de prix/i })).toBeInTheDocument();
   });
 
-  it("garde les deux actions, compactes, sous l'auvent", () => {
+  it("garde les deux actions du hero, de grande taille (56 px, cible tactile ≥ 44 px)", () => {
     home();
     render(<App />);
     const calculate = screen.getByRole("button", { name: "Calculer un prix" });
     const test = screen.getByRole("button", { name: "Tester mon prix actuel" });
-    expect(calculate.className).not.toMatch(/\bh-14\b/);
-    expect(test.className).not.toMatch(/\bh-14\b/);
+    expect(calculate.className).toMatch(/\bh-14\b/);
+    expect(test.className).toMatch(/\bh-14\b/);
   });
 });
 
@@ -84,7 +88,7 @@ describe("mouvement de l'accueil", () => {
     const { container } = render(<App />);
     expect(timeline).not.toHaveBeenCalled();
     expect(from).not.toHaveBeenCalled();
-    expect(container.querySelector("[style]")).toBeNull();
+    expect(container.querySelector('[style]:not([style=""])')?.outerHTML).toBeUndefined();
   });
 
   it("mouvement autorisé : l'étal, « Reprendre » et le carrousel jouent chacun leur geste", () => {

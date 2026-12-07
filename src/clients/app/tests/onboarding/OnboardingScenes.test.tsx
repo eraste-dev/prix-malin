@@ -12,7 +12,7 @@ import { setReducedMotion } from "../motionEnv";
  */
 function firstLaunch() {
   localStorage.clear();
-  window.location.hash = "#/";
+  window.location.hash = "#/bienvenue";
 }
 const next = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole("button", { name: "Suivant" }));
 

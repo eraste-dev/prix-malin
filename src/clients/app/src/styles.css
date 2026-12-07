@@ -8,7 +8,7 @@
 /* Palette « Terre et sauge » (docs/17, L-20) : DEUX couleurs + neutres chauds.
    - Primaire  : terracotta, réservée à l'action, à l'onglet actif et aux repères.
    - Secondaire: vert sauge, pour la carte résultat et le verdict « bénéfice ».
-   - Neutres   : sable et encre. Aucune autre couleur de marque.
+   - Neutres   : gris doux, blanc et encre chaude (L-49, 2026-12-07 : le sable est abandonné). Aucune autre couleur de marque.
    Contrastes AA vérifiés : texte/fond ≥ 5,7 ; blanc sur terracotta 5,2 ; blanc sur sauge 9,0.
    Thème : système par défaut, forçable via <html data-theme="light|dark"> (EXG-51).
    Les jetons sombres sont écrits deux fois (média + attribut) : CSS ne permet pas de les partager. */
@@ -16,7 +16,7 @@
 :root {
   color-scheme: light dark;
   --radius: 1rem;
-  --background: #f6efe7;
+  --background: #f4f4f5;
   --foreground: #241915;
   --card: #ffffff;
   --card-foreground: #241915;
@@ -24,15 +24,18 @@
   --primary-foreground: #ffffff;
   --secondary: #2f4f43;
   --secondary-foreground: #ffffff;
-  --muted: #ede3d8;
-  --muted-foreground: #6b5b52;
+  --muted: #eaeaec;
+  --muted-foreground: #5b5958;
   --positive: #2f4f43;
-  --accent: #ede3d8;
+  --accent: #eaeaec;
   --accent-foreground: #241915;
   --destructive: #a8321f;
-  --border: #ddd0c3;
-  --input: #ddd0c3;
+  --border: #dcdce0;
+  --input: #dcdce0;
   --ring: #b84a2e;
+  /* Scène sombre du hero de l'Accueil (identique en clair et en sombre) et texte posé dessus. */
+  --hero: #1b1512;
+  --hero-foreground: #f4ebe2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -105,6 +108,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
 }
 
 @layer base {

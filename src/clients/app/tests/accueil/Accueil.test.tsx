@@ -18,7 +18,7 @@ describe("accueil vide", () => {
     expect(screen.getByRole("button", { name: "Calculer un prix" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tester mon prix actuel" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: /reprendre/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/aucun prix enregistré pour l'instant/i)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /mes derniers prix/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: /derniers prix/i })).not.toBeInTheDocument();
   });
 

@@ -92,7 +92,7 @@ export function ReglagesPage() {
 
   return (
     <>
-      <PageHeader>Réglages</PageHeader>
+      <PageHeader>Préférences</PageHeader>
 
       <div ref={ref} className="grid gap-12">
         <Block title="Thème" label="Thème">
