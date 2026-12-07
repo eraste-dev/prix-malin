@@ -2,14 +2,18 @@ import { BookOpen, Compass, Download, Lock, RotateCcw, Store, Upload } from "luc
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { DecimalField } from "../components/DecimalField";
 import { PageHeader } from "../components/PageHeader";
+import { PillChoice } from "../components/PillChoice";
 import { DisclosureToggle, Expand } from "../components/Disclosure";
 import { SettingsButton, SettingsFile, SettingsGroup, SettingsLink } from "../components/SettingsRow";
 import { ThemeCards } from "../components/ThemeCards";
 import { WipeDialog } from "../components/WipeDialog";
 import { CONTENT_VERSION } from "../content/comprendre";
 import { MAX_BACKUP_BYTES, backupFileName, buildBackup, importBackup, type ImportReport } from "../lib/backup";
-import { usePrices, useStores } from "../lib/storeContext";
+import { LEVELS } from "../lib/levels";
+import { MAX_VAT_RATE_PCT } from "../lib/model";
+import { usePrices, useSettings, useStores } from "../lib/storeContext";
 import { wipeAll } from "../lib/stores";
 import { SETTINGS } from "../lib/motion";
 import { useThemeContext } from "../lib/themeContext";
@@ -25,6 +29,7 @@ function describeImport(report: ImportReport): string {
   }
   const parts = [`${plural(report.added, "prix importé", "prix importés")}`];
   if (report.skipped > 0) parts.push(plural(report.skipped, "déjà présent", "déjà présents"));
+  if (report.bilansAdded > 0) parts.push(plural(report.bilansAdded, "bilan importé", "bilans importés"));
   if (report.rejected > 0) parts.push(plural(report.rejected, "illisible", "illisibles"));
   return `${parts.join(", ")}.`;
 }
@@ -35,6 +40,8 @@ export function ReglagesPage() {
   const navigate = useNavigate();
   const { theme, choose } = useThemeContext();
   const prices = usePrices((state) => state.prices);
+  const niveau = useSettings((state) => state.niveau);
+  const tvaDefaut = useSettings((state) => state.tvaDefaut);
   const [aboutOpen, setAboutOpen] = useState(false);
   const ref = useScene<HTMLDivElement>((_root, part, timeline) => {
     timeline.from(part("group"), {
@@ -48,7 +55,7 @@ export function ReglagesPage() {
   });
 
   function exportPrices(): void {
-    const blob = new Blob([buildBackup(prices)], { type: "application/json" });
+    const blob = new Blob([buildBackup(prices, new Date(), stores.bilans.getState().bilans)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -90,6 +97,30 @@ export function ReglagesPage() {
       <div ref={ref} className="grid gap-12">
         <Block title="Thème" label="Thème">
           <ThemeCards theme={theme} onChange={choose} />
+        </Block>
+
+        <Block title="Niveau de détail">
+          <PillChoice
+            label="Niveau de détail"
+            options={LEVELS.map((level) => ({ value: level.value, label: level.label }))}
+            value={niveau}
+            onChange={(value) => stores.settings.getState().setNiveau(value)}
+          />
+          <p data-testid="level-help" className="text-muted-foreground">
+            {LEVELS.find((level) => level.value === niveau)?.help}
+          </p>
+        </Block>
+
+        <Block title="TVA">
+          <p className="text-muted-foreground">
+            Taux proposé quand vous ajoutez la TVA à un prix (de 0 à {MAX_VAT_RATE_PCT} %). Le taux habituel est 18 %.
+          </p>
+          <DecimalField
+            id="vat-default"
+            label="Taux de TVA par défaut"
+            value={tvaDefaut}
+            onChange={(taux) => stores.settings.getState().setTvaDefaut(taux)}
+          />
         </Block>
 
         <Block title="Mon activité">

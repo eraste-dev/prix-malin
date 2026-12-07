@@ -1,8 +1,10 @@
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { DEFAULT_VAT_RATE_PCT } from "@prix-malin/domain";
+import { formatAmount, formatPercent } from "../lib/amount";
+import { MAX_VAT_RATE_PCT } from "../lib/model";
 import { useCalc, useStores } from "../lib/storeContext";
 import { AmountField } from "./AmountField";
+import { DecimalField } from "./DecimalField";
 import { HelpButton } from "./HelpButton";
 import { PillChoice, type PillOption } from "./PillChoice";
 import { Reveal } from "./Reveal";
@@ -27,6 +29,11 @@ export const ROUNDING_OPTIONS: readonly PillOption<number>[] = [5, 25, 50, 100, 
   label: `${step} F`,
 }));
 
+const MARGIN_MODES = [
+  { value: "pourcent", label: "En %" },
+  { value: "montant", label: "En F" },
+] as const;
+
 const VAT_BASES = [
   { value: "HT", label: "HT" },
   { value: "TTC", label: "TTC" },
@@ -37,6 +44,7 @@ export function AdjustPanel() {
   const stores = useStores();
   const calcul = useCalc((state) => state.calcul);
   const actions = stores.calc.getState();
+  const byAmount = calcul.margeMode === "montant";
 
   return (
     <Reveal beat={0} className="grid gap-8">
@@ -45,12 +53,30 @@ export function AdjustPanel() {
           <p className="font-semibold">
             Ce que vous gardez sur chaque vente :{" "}
             <span data-testid="margin-current" className="tabular-nums">
-              {calcul.marge} %
+              {byAmount ? `${formatAmount(calcul.margeMontant ?? 0)} F` : `${calcul.marge} %`}
             </span>
           </p>
           <HelpButton term="marge" />
         </div>
-        <PillChoice label="Marge" options={MARGIN_OPTIONS} value={calcul.marge} onChange={actions.setMarge} />
+        <Segmented
+          label="Pourcentage ou montant"
+          value={calcul.margeMode}
+          options={MARGIN_MODES}
+          onChange={actions.setMargeMode}
+        />
+        {byAmount ? (
+          <AmountField
+            id="margin-amount"
+            label="Montant que vous gardez par vente"
+            hint="Le montant en francs que vous voulez garder sur chaque vente, une fois les frais payés."
+            example="150"
+            unit="FCFA"
+            value={calcul.margeMontant}
+            onChange={actions.setMargeMontant}
+          />
+        ) : (
+          <PillChoice label="Marge" options={MARGIN_OPTIONS} value={calcul.marge} onChange={actions.setMarge} />
+        )}
       </div>
 
       <div className="grid gap-4">
@@ -85,17 +111,32 @@ export function AdjustPanel() {
       <div className="grid gap-4">
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="vat" className="text-base font-semibold">
-            Ajouter la TVA ({DEFAULT_VAT_RATE_PCT} %)
+            Ajouter la TVA ({formatPercent(calcul.tva.taux)} %)
           </Label>
-          <Switch id="vat" checked={calcul.tva.actif} onCheckedChange={(actif) => actions.setTva({ actif })} />
+          <Switch id="vat" checked={calcul.tva.actif} onCheckedChange={(actif) =>
+              actions.setTva(actif ? { actif, taux: stores.settings.getState().tvaDefaut } : { actif })
+            } />
         </div>
         {calcul.tva.actif && (
-          <Segmented
-            label="Prix affiché"
-            value={calcul.tva.base}
-            options={VAT_BASES}
-            onChange={(base) => actions.setTva({ base })}
-          />
+          <>
+            <Segmented
+              label="Prix affiché"
+              value={calcul.tva.base}
+              options={VAT_BASES}
+              onChange={(base) => actions.setTva({ base })}
+            />
+            <div className="grid gap-2">
+              <p className="text-sm text-muted-foreground">
+                Taux de TVA en % (de 0 à {MAX_VAT_RATE_PCT}). Le taux habituel est 18 %.
+              </p>
+              <DecimalField
+                id="vat-rate"
+                label="Taux de TVA"
+                value={calcul.tva.taux}
+                onChange={(taux) => actions.setTva({ taux })}
+              />
+            </div>
+          </>
         )}
       </div>
 

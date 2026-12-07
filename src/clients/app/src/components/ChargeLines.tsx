@@ -9,6 +9,8 @@ import { TextField } from "./TextField";
 
 interface ChargeLinesProps {
   readonly lines: readonly ChargeLineItem[];
+  /** Pastilles proposées (selon l'activité) ; les charges courantes par défaut. */
+  readonly presets?: readonly string[];
   /** Total du mois, ou `null` tant qu'aucune charge n'est cochée. */
   readonly total: number | null;
   /** La ligne qu'on vient d'ajouter : son montant reçoit le curseur. */
@@ -22,6 +24,7 @@ interface ChargeLinesProps {
 /** Charges du mois en détail : pastilles à cocher, un montant par charge cochée, « Ma rémunération » en tête (docs/15 E04). */
 export function ChargeLines({
   lines,
+  presets = CHARGE_PRESETS,
   total,
   focusId,
   onTogglePreset,
@@ -29,13 +32,13 @@ export function ChargeLines({
   onUpdate,
   onRemove,
 }: ChargeLinesProps) {
-  const isPreset = (label: string): boolean => CHARGE_PRESETS.includes(label);
+  const isPreset = (label: string): boolean => presets.includes(label);
   let customRank = 0;
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap gap-2">
-        {CHARGE_PRESETS.map((label) => {
+        {presets.map((label) => {
           const pressed = lines.some((line) => line.label === label);
           return (
             <Button

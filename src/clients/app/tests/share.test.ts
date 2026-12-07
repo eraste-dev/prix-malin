@@ -8,7 +8,7 @@ const BISSAP: Calcul = {
   ...newCalcul("making", { now: "2026-11-18T10:00:00.000Z", id: "c1" }),
   nom: "Jus de bissap",
   unite: "bouteille",
-  coutDirect: { mode: "total", total: 210, lignes: [] },
+  coutDirect: { pertePct: 0, mode: "total", total: 210, lignes: [] },
   chargesFixes: { mode: "total", total: 220000, lignes: [], source: "propre" },
   volume: 2000,
 };

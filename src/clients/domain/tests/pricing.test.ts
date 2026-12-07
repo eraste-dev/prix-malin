@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { computePrice } from "../src/pricing";
-import type { PriceBreakdown, PricingInput } from "../src/types";
+import type { AnalysisInput, PriceBreakdown, PricingInput } from "../src/types";
 import { bissap, pagne, tresses } from "./fixtures";
 
 function ok(input: PricingInput): PriceBreakdown {
@@ -290,5 +290,61 @@ describe("computePrice — propriétés (RG-03, RG-04, RG-05)", () => {
         );
       }),
     );
+  });
+});
+
+describe("computePrice — marge en montant fixe (RG-25)", () => {
+  const { marginPct: _pct, ...rest } = bissap as AnalysisInput & { marginPct: number };
+  void _pct;
+  const base: AnalysisInput = rest;
+
+  it("ajoute le montant au coût de revient avant frais : (320 + 150) ÷ 0,99, arrondi à 25", () => {
+    const r = ok({ ...base, marginAmount: 150 });
+    expect(r.rawPrice).toBeCloseTo(474.75, 2);
+    expect(r.priceExclVat).toBe(475);
+    expect(r.fee).toBe(4.75);
+    expect(r.margin).toBeCloseTo(150.25, 2);
+  });
+
+  it("sans arrondi : la marge nette vaut exactement le montant demandé", () => {
+    const r = ok({ ...base, marginAmount: 150, rounding: { enabled: false, step: 25 } });
+    expect(r.priceExclVat).toBe(475);
+    expect(r.margin).toBeCloseTo(150.25, 2);
+    const exact = ok({ ...base, feePct: 0, marginAmount: 150, rounding: { enabled: false, step: 25 } });
+    expect(exact.priceExclVat).toBe(470);
+    expect(exact.margin).toBe(150);
+  });
+
+  it("un montant de 0 F donne le prix d'équilibre (aucun bénéfice par vente)", () => {
+    const r = ok({ ...base, feePct: 0, marginAmount: 0, rounding: { enabled: false, step: 25 } });
+    expect(r.priceExclVat).toBe(320);
+    expect(r.margin).toBe(0);
+  });
+
+  it("en mode TTC, le montant porte sur le HT et l'arrondi sur le TTC", () => {
+    const r = ok({ ...base, marginAmount: 150, vat: { enabled: true, base: "TTC", ratePct: 18 } });
+    expect(r.priceInclVat % 25).toBe(0);
+    expect(r.customerPrice).toBe(r.priceInclVat);
+    expect(r.margin).toBeGreaterThanOrEqual(150);
+  });
+
+  it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, 2e12])("refuse un montant invalide (%s)", (marginAmount) => {
+    expect(computePrice({ ...base, marginAmount })).toEqual({ ok: false, reason: "INVALID_INPUT" });
+  });
+
+  it("refuse de fournir pourcentage et montant à la fois", () => {
+    const both = { ...bissap, marginAmount: 100 } as unknown as PricingInput;
+    expect(computePrice(both)).toEqual({ ok: false, reason: "INVALID_INPUT" });
+  });
+
+  it("garde les erreurs de coût et de volume (NO_COST, INVALID_VOLUME)", () => {
+    expect(computePrice({ ...base, marginAmount: 100, directLines: [], fixedMonthly: [] })).toEqual({
+      ok: false,
+      reason: "NO_COST",
+    });
+    expect(computePrice({ ...base, marginAmount: 100, monthlyVolume: 0 })).toEqual({
+      ok: false,
+      reason: "INVALID_VOLUME",
+    });
   });
 });

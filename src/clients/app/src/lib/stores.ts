@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { persist, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { createStore, type StoreApi } from "zustand/vanilla";
-import type { PriceVerdict } from "@prix-malin/domain";
+import { MAX_LOSS_PCT, type PriceVerdict } from "@prix-malin/domain";
 import { findActivity, type ActivityId } from "./activity";
 import {
   applyType,
   calculSchema,
+  MAX_VAT_RATE_PCT,
   chargeLineSchema,
   newCalcul,
   newId,
@@ -14,7 +15,12 @@ import {
   type CostLineItem,
   type InputMode,
   type ResultMode,
+  type MaterialItem,
+  type VariableFeeItem,
 } from "./model";
+import { convertProjection } from "./projection";
+import { createBilansStore, type BilansState } from "./bilans";
+import { jsonStorage, type ReadFlags } from "./persist";
 import { STORAGE_KEYS, type StorageAdapter } from "./storage";
 
 /*
@@ -26,46 +32,6 @@ const PERSIST_VERSION = 1;
 
 /** Version de l'onboarding : l'augmenter le fait rejouer à tout le monde (docs/14, `onboarding_vu`). */
 export const ONBOARDING_VERSION = 1;
-
-interface ReadFlags {
-  /** Le stockage contenait quelque chose d'illisible (JSON cassé). */
-  unreadable: boolean;
-}
-
-/** Persistance JSON qui ne lève jamais : lecture cassée = signal, écriture refusée = silence. */
-function jsonStorage<S>(adapter: StorageAdapter, flags: ReadFlags): PersistStorage<S> {
-  return {
-    getItem: (name) => {
-      let raw: string | null = null;
-      try {
-        raw = adapter.getItem(name);
-      } catch {
-        return null;
-      }
-      if (raw === null) return null;
-      try {
-        return JSON.parse(raw) as StorageValue<S>;
-      } catch {
-        flags.unreadable = true;
-        return null;
-      }
-    },
-    setItem: (name, value) => {
-      try {
-        adapter.setItem(name, JSON.stringify(value));
-      } catch {
-        /* quota, navigation privée : l'état reste en mémoire */
-      }
-    },
-    removeItem: (name) => {
-      try {
-        adapter.removeItem(name);
-      } catch {
-        /* rien à faire */
-      }
-    },
-  };
-}
 
 const nowIso = (): string => new Date().toISOString();
 
@@ -82,6 +48,8 @@ export interface CalcState {
   readonly setUnite: (unite: string) => void;
   readonly setCostMode: (mode: InputMode) => void;
   readonly setCostTotal: (total: number | null) => void;
+  /** Part du coût direct qui se perd, de 0 à 50 % (RG-13). */
+  readonly setPerte: (pct: number) => void;
   readonly addCostLine: (line?: Partial<Omit<CostLineItem, "id">>) => string;
   readonly updateCostLine: (id: string, patch: Partial<Omit<CostLineItem, "id">>) => void;
   readonly removeCostLine: (id: string) => void;
@@ -94,9 +62,21 @@ export interface CalcState {
   readonly toggleChargePreset: (label: string) => string | null;
   /** D'où viennent les charges : saisies pour ce produit, ou partagées dans « Mon activité » (E10). */
   readonly setChargesSource: (source: Calcul["chargesFixes"]["source"]) => void;
+  readonly setProjectionMode: (mode: Calcul["projection"]["mode"]) => void;
+  /** Règle un mois (0 à 11) : entier ≥ 0 ; en % jusqu'à 1 000. */
+  readonly setProjectionValue: (month: number, value: number) => void;
+  readonly resetProjection: () => void;
+  readonly addMaterial: (material?: Partial<Omit<MaterialItem, "id">>) => string;
+  readonly updateMaterial: (id: string, patch: Partial<Omit<MaterialItem, "id">>) => void;
+  readonly removeMaterial: (id: string) => void;
+  readonly addVariableFee: (fee?: Partial<Omit<VariableFeeItem, "id">>) => string;
+  readonly updateVariableFee: (id: string, patch: Partial<Omit<VariableFeeItem, "id">>) => void;
+  readonly removeVariableFee: (id: string) => void;
   readonly dismissRemunerationReminder: () => void;
   readonly setVolume: (volume: number | null) => void;
   readonly setMarge: (marge: number) => void;
+  readonly setMargeMode: (mode: Calcul["margeMode"]) => void;
+  readonly setMargeMontant: (montant: number | null) => void;
   readonly setFrais: (frais: number) => void;
   readonly setArrondi: (patch: Partial<Calcul["arrondi"]>) => void;
   readonly setTva: (patch: Partial<Calcul["tva"]>) => void;
@@ -150,6 +130,11 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
               return { ...c, coutDirect: { ...coutDirect, mode, total: total ?? coutDirect.total } };
             }),
           setCostTotal: (total) => edit((c) => ({ ...c, coutDirect: { ...c.coutDirect, total } })),
+          setPerte: (pct) =>
+            edit((c) => ({
+              ...c,
+              coutDirect: { ...c.coutDirect, pertePct: Number.isFinite(pct) ? clamp(pct, 0, MAX_LOSS_PCT) : 0 },
+            })),
           addCostLine: (line = {}) => {
             const id = newId();
             const item: CostLineItem = { id, label: "", quantity: 1, unitPrice: 0, ...line };
@@ -214,6 +199,35 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
             return get().addChargeLine({ label, amount: 0 });
           },
           setChargesSource: (source) => edit((c) => ({ ...c, chargesFixes: { ...c.chargesFixes, source } })),
+          setProjectionMode: (mode) => edit((c) => ({ ...c, projection: convertProjection(c, mode) })),
+          setProjectionValue: (month, value) =>
+            edit((c) => {
+              if (!Number.isInteger(month) || month < 0 || month >= c.projection.valeurs.length) return c;
+              const cap = c.projection.mode === "pourcent" ? 1000 : 1_000_000_000;
+              const next = Number.isFinite(value) ? clamp(Math.round(value), 0, cap) : 0;
+              return { ...c, projection: { ...c.projection, valeurs: c.projection.valeurs.map((v, i) => (i === month ? next : v)) } };
+            }),
+          resetProjection: () =>
+            edit((c) => ({
+              ...c,
+              projection: { ...c.projection, valeurs: c.projection.valeurs.map(() => (c.projection.mode === "pourcent" ? 100 : (c.volume ?? 0))) },
+            })),
+          addMaterial: (material = {}) => {
+            const item: MaterialItem = { id: newId(), label: "", prix: 0, unite: "", rendement: 1, ...material };
+            edit((c) => ({ ...c, matieres: [...c.matieres, item] }));
+            return item.id;
+          },
+          updateMaterial: (id, patch) =>
+            edit((c) => ({ ...c, matieres: c.matieres.map((material) => (material.id === id ? { ...material, ...patch } : material)) })),
+          removeMaterial: (id) => edit((c) => ({ ...c, matieres: c.matieres.filter((material) => material.id !== id) })),
+          addVariableFee: (fee = {}) => {
+            const item: VariableFeeItem = { id: newId(), label: "", montant: 0, par: "vente", ...fee };
+            edit((c) => ({ ...c, fraisVariables: [...c.fraisVariables, item] }));
+            return item.id;
+          },
+          updateVariableFee: (id, patch) =>
+            edit((c) => ({ ...c, fraisVariables: c.fraisVariables.map((fee) => (fee.id === id ? { ...fee, ...patch } : fee)) })),
+          removeVariableFee: (id) => edit((c) => ({ ...c, fraisVariables: c.fraisVariables.filter((fee) => fee.id !== id) })),
           dismissRemunerationReminder: () => edit((c) => ({ ...c, remunerationRappelVu: true })),
 
           setVolume: (volume) =>
@@ -228,7 +242,17 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
               const merged = { ...c.arrondi, ...patch };
               return { ...c, arrondi: { actif: merged.actif, pas: clamp(Math.round(merged.pas), 1, 100_000) } };
             }),
-          setTva: (patch) => edit((c) => ({ ...c, tva: { ...c.tva, ...patch } })),
+          setMargeMode: (margeMode) => edit((c) => ({ ...c, margeMode })),
+          setMargeMontant: (margeMontant) => edit((c) => ({ ...c, margeMontant })),
+          setTva: (patch) =>
+            edit((c) => {
+              const { taux, ...rest } = patch;
+              const next = { ...c.tva, ...rest };
+              return {
+                ...c,
+                tva: taux === undefined ? next : { ...next, taux: Number.isFinite(taux) ? clamp(taux, 0, MAX_VAT_RATE_PCT) : next.taux },
+              };
+            }),
           setConcurrent: (concurrent) => edit((c) => ({ ...c, concurrent })),
           setPrixActuel: (prixActuel) => edit((c) => ({ ...c, prixActuel })),
           setModeResultat: (modeResultat) => edit((c) => ({ ...c, modeResultat })),
@@ -397,6 +421,10 @@ const settingsSchema = z.object({
   onboardingSeen: z.number().int().min(0).max(1000),
   tipsSeen: z.array(z.string().max(40)).max(100),
   lastActivity: z.enum(["resale", "making", "service"]).nullable(),
+  /** Niveau de lecture : 1 Mon prix, 2 Mes marges, 3 Mon pilotage (docs/21, Q-38). Absent des anciens réglages. */
+  niveau: z.number().int().min(1).max(3).default(1),
+  /** Taux de TVA proposé quand on l'active sur un prix (Q-34). Absent des anciens réglages. */
+  tvaDefaut: z.number().min(0).max(MAX_VAT_RATE_PCT).default(18),
 });
 
 type SettingsData = z.infer<typeof settingsSchema>;
@@ -409,10 +437,12 @@ export interface SettingsState extends SettingsData {
   readonly markTip: (key: string) => void;
   readonly resetTips: () => void;
   readonly setLastActivity: (activity: ActivityId) => void;
+  readonly setNiveau: (niveau: 1 | 2 | 3) => void;
+  readonly setTvaDefaut: (taux: number) => void;
   readonly resetAll: () => void;
 }
 
-const DEFAULT_SETTINGS: SettingsData = { onboardingSeen: 0, tipsSeen: [], lastActivity: null };
+const DEFAULT_SETTINGS: SettingsData = { onboardingSeen: 0, tipsSeen: [], lastActivity: null, niveau: 1, tvaDefaut: 18 };
 
 export function createSettingsStore(adapter: StorageAdapter): StoreApi<SettingsState> {
   const flags: ReadFlags = { unreadable: false };
@@ -427,6 +457,8 @@ export function createSettingsStore(adapter: StorageAdapter): StoreApi<SettingsS
         markTip: (key) => set((state) => (state.tipsSeen.includes(key) ? state : { tipsSeen: [...state.tipsSeen, key] })),
         resetTips: () => set({ tipsSeen: [] }),
         setLastActivity: (lastActivity) => set({ lastActivity }),
+        setNiveau: (niveau) => set({ niveau: clamp(Math.round(niveau), 1, 3) }),
+        setTvaDefaut: (taux) => set((state) => ({ tvaDefaut: Number.isFinite(taux) ? clamp(taux, 0, MAX_VAT_RATE_PCT) : state.tvaDefaut })),
         resetAll: () => set({ ...DEFAULT_SETTINGS }),
       }),
       {
@@ -437,6 +469,8 @@ export function createSettingsStore(adapter: StorageAdapter): StoreApi<SettingsS
           onboardingSeen: state.onboardingSeen,
           tipsSeen: state.tipsSeen,
           lastActivity: state.lastActivity,
+          niveau: state.niveau,
+          tvaDefaut: state.tvaDefaut,
         }),
         migrate: (persisted) => persisted as SettingsData,
         // Un réglage illisible est traité comme un premier lancement : jamais d'erreur (docs/14).
@@ -540,6 +574,7 @@ export interface AppStores {
   readonly prices: StoreApi<PricesState>;
   readonly settings: StoreApi<SettingsState>;
   readonly activity: StoreApi<ActivityState>;
+  readonly bilans: StoreApi<BilansState>;
 }
 
 export function createAppStores(adapter: StorageAdapter): AppStores {
@@ -548,6 +583,7 @@ export function createAppStores(adapter: StorageAdapter): AppStores {
     prices: createPricesStore(adapter),
     settings: createSettingsStore(adapter),
     activity: createActivityStore(adapter),
+    bilans: createBilansStore(adapter),
   };
 }
 
@@ -555,6 +591,7 @@ export function createAppStores(adapter: StorageAdapter): AppStores {
 export function wipeAll(stores: AppStores): void {
   stores.prices.getState().clear();
   stores.activity.getState().clear();
+  stores.bilans.getState().clear();
   stores.calc.getState().reset();
   stores.settings.getState().resetAll();
 }

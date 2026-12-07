@@ -1,10 +1,10 @@
-import { computePrice, type PricingInput } from "@prix-malin/domain";
+import { computePrice, type AnalysisInput } from "@prix-malin/domain";
 import { describe, expect, it } from "vitest";
 import { formatMoney } from "../src/lib/amount";
 import { compositionOf } from "../src/lib/composition";
 
 /** Composition du prix HT (RG-05) : P = D + FU + frais + marge. Vecteur de référence : le bissap de docs/03. */
-const BISSAP: PricingInput = {
+const BISSAP: AnalysisInput & { marginPct: number } = {
   directLines: [{ quantity: 1, unitPrice: 210 }],
   fixedMonthly: [220000],
   monthlyVolume: 2000,
@@ -14,7 +14,7 @@ const BISSAP: PricingInput = {
   vat: { enabled: false, base: "HT" },
 };
 
-function breakdown(overrides: Partial<PricingInput> = {}) {
+function breakdown(overrides: Partial<AnalysisInput & { marginPct: number }> = {}) {
   const result = computePrice({ ...BISSAP, ...overrides });
   if (!result.ok) throw new Error(`calcul impossible : ${result.reason}`);
   return result.data;

@@ -13,6 +13,7 @@ export const STORAGE_KEYS = {
   prices: "pm:prices",
   settings: "pm:settings",
   activity: "pm:activity",
+  bilans: "pm:bilans",
 } as const;
 
 /** Stockage en mémoire : tests, et repli quand le navigateur refuse tout stockage. */

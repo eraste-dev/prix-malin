@@ -69,3 +69,72 @@ describe("Ajuster le prix (résultat)", () => {
     expect(within(marginGroup()).getByRole("radio", { name: "10 %" })).toBeChecked();
   });
 });
+
+describe("Ajuster : marge en montant fixe (RG-25) et taux de TVA (RG-06)", () => {
+  const marginMode = () => screen.getByRole("radiogroup", { name: /pourcentage ou montant/i });
+
+  it("propose la marge en % par défaut ; choisir « En F » remplace les pastilles par un champ en F", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await fillBissap(user);
+    expect(within(marginMode()).getByRole("radio", { name: /en %/i })).toBeChecked();
+
+    await user.click(within(marginMode()).getByRole("radio", { name: /en f/i }));
+
+    expect(screen.queryByRole("radiogroup", { name: /^marge$/i })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/montant que vous gardez/i)).toBeInTheDocument();
+  });
+
+  it("avec 150 F de marge, le bissap passe à 475 F (320 + 150, frais 1 %, arrondi 25)", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await fillBissap(user);
+    await user.click(within(marginMode()).getByRole("radio", { name: /en f/i }));
+
+    await user.type(screen.getByLabelText(/montant que vous gardez/i), "150");
+
+    expect(screen.getByTestId("price")).toHaveTextContent("475");
+  });
+
+  it("revenir à « En % » retrouve le prix à 25 % (450 F) sans perdre le montant saisi", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await fillBissap(user);
+    await user.click(within(marginMode()).getByRole("radio", { name: /en f/i }));
+    await user.type(screen.getByLabelText(/montant que vous gardez/i), "150");
+
+    await user.click(within(marginMode()).getByRole("radio", { name: /en %/i }));
+    expect(screen.getByTestId("price")).toHaveTextContent("450");
+
+    await user.click(within(marginMode()).getByRole("radio", { name: /en f/i }));
+    expect(screen.getByLabelText(/montant que vous gardez/i)).toHaveValue("150");
+  });
+
+  it("le taux de TVA apparaît avec la TVA, vaut 18 % et se modifie ; le prix TTC suit", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await fillBissap(user);
+    expect(screen.queryByLabelText(/taux de tva/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("switch", { name: /tva/i }));
+    const rate = screen.getByLabelText(/taux de tva/i);
+    expect(rate).toHaveValue("18");
+    expect(screen.getByTestId("price-other")).toHaveTextContent("531");
+
+    await user.clear(rate);
+    await user.type(rate, "10");
+
+    expect(screen.getByTestId("price-other")).toHaveTextContent("495");
+  });
+
+  it("le libellé de l'interrupteur affiche le taux courant", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await fillBissap(user);
+    expect(screen.getByRole("switch", { name: /ajouter la tva \(18 %\)/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: /tva/i }));
+    await user.clear(screen.getByLabelText(/taux de tva/i));
+    await user.type(screen.getByLabelText(/taux de tva/i), "10");
+    expect(screen.getByRole("switch", { name: /ajouter la tva \(10 %\)/i })).toBeInTheDocument();
+  });
+});

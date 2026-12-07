@@ -93,6 +93,63 @@ describe("brouillon : actions", () => {
     expect(calc.getState().calcul.volume).toBe(12);
   });
 
+  it("borne le taux de TVA (0 à 30 %) et garde l'ancien taux si la valeur n'est pas un nombre (RG-06)", () => {
+    const { calc } = make();
+    calc.getState().setTva({ taux: 10 });
+    expect(calc.getState().calcul.tva.taux).toBe(10);
+    calc.getState().setTva({ taux: 99 });
+    expect(calc.getState().calcul.tva.taux).toBe(30);
+    calc.getState().setTva({ taux: -3 });
+    expect(calc.getState().calcul.tva.taux).toBe(0);
+    calc.getState().setTva({ taux: Number.NaN });
+    expect(calc.getState().calcul.tva.taux).toBe(0);
+    calc.getState().setTva({ actif: true });
+    expect(calc.getState().calcul.tva.actif).toBe(true);
+  });
+
+  it("choisit le mode de marge et le montant en F (RG-25) ; un montant absent reste nul", () => {
+    const { calc } = make();
+    calc.getState().setMargeMode("montant");
+    calc.getState().setMargeMontant(150);
+    expect([calc.getState().calcul.margeMode, calc.getState().calcul.margeMontant]).toEqual(["montant", 150]);
+    calc.getState().setMargeMontant(null);
+    expect(calc.getState().calcul.margeMontant).toBeNull();
+    calc.getState().setMargeMode("pourcent");
+    expect(calc.getState().calcul.margeMode).toBe("pourcent");
+  });
+
+  it("règle la part perdue du coût direct, bornée de 0 à 50 % (RG-13)", () => {
+    const { calc } = make();
+    calc.getState().setPerte(10);
+    expect(calc.getState().calcul.coutDirect.pertePct).toBe(10);
+    calc.getState().setPerte(80);
+    expect(calc.getState().calcul.coutDirect.pertePct).toBe(50);
+    calc.getState().setPerte(-5);
+    expect(calc.getState().calcul.coutDirect.pertePct).toBe(0);
+    calc.getState().setPerte(Number.NaN);
+    expect(calc.getState().calcul.coutDirect.pertePct).toBe(0);
+  });
+
+  it("ajoute, modifie et supprime un frais variable par identifiant (RG-26)", () => {
+    const { calc } = make();
+    const id = calc.getState().addVariableFee({ label: "Transport", montant: 30 });
+    expect(calc.getState().calcul.fraisVariables).toEqual([{ id, label: "Transport", montant: 30, par: "vente" }]);
+    calc.getState().updateVariableFee(id, { par: "mois", montant: 40000 });
+    expect(calc.getState().calcul.fraisVariables[0]).toMatchObject({ par: "mois", montant: 40000 });
+    calc.getState().removeVariableFee(id);
+    expect(calc.getState().calcul.fraisVariables).toEqual([]);
+  });
+
+  it("ajoute, modifie et supprime une matière première par identifiant (RG-28) ; rendement 1 par défaut", () => {
+    const { calc } = make();
+    const id = calc.getState().addMaterial({ label: "Sucre" });
+    expect(calc.getState().calcul.matieres).toEqual([{ id, label: "Sucre", prix: 0, unite: "", rendement: 1 }]);
+    calc.getState().updateMaterial(id, { prix: 25000, unite: "sac", rendement: 400 });
+    expect(calc.getState().calcul.matieres[0]).toMatchObject({ prix: 25000, unite: "sac", rendement: 400 });
+    calc.getState().removeMaterial(id);
+    expect(calc.getState().calcul.matieres).toEqual([]);
+  });
+
   it("met à jour la date de modification à chaque changement", async () => {
     const { calc } = make();
     const before = calc.getState().calcul.modifieLe;
@@ -312,5 +369,80 @@ describe("réglages (docs/14, Données)", () => {
     const { settings, storage } = make();
     settings.getState().setLastActivity("service");
     expect(createAppStores(storage).settings.getState().lastActivity).toBe("service");
+  });
+});
+
+describe("réglages : niveau de lecture et TVA par défaut (lot G2, Q-34, Q-38)", () => {
+  it("démarre au niveau 1 avec 18 % de TVA par défaut", () => {
+    const { settings } = make();
+    expect([settings.getState().niveau, settings.getState().tvaDefaut]).toEqual([1, 18]);
+  });
+
+  it("borne le niveau (1 à 3) et la TVA par défaut (0 à 30)", () => {
+    const { settings } = make();
+    settings.getState().setNiveau(3);
+    expect(settings.getState().niveau).toBe(3);
+    settings.getState().setNiveau(9 as 3);
+    expect(settings.getState().niveau).toBe(3);
+    settings.getState().setNiveau(0 as 1);
+    expect(settings.getState().niveau).toBe(1);
+    settings.getState().setTvaDefaut(50);
+    expect(settings.getState().tvaDefaut).toBe(30);
+    settings.getState().setTvaDefaut(-2);
+    expect(settings.getState().tvaDefaut).toBe(0);
+    settings.getState().setTvaDefaut(Number.NaN);
+    expect(settings.getState().tvaDefaut).toBe(0);
+  });
+
+  it("relit d'anciens réglages (sans niveau) avec les valeurs par défaut", () => {
+    const { settings } = make({ [STORAGE_KEYS.settings]: envelope({ onboardingSeen: 1, tipsSeen: [], lastActivity: null }) });
+    expect([settings.getState().niveau, settings.getState().tvaDefaut]).toEqual([1, 18]);
+  });
+
+  it("garde le niveau choisi au lancement suivant", () => {
+    const first = make();
+    first.settings.getState().setNiveau(2);
+    const second = createAppStores(first.storage);
+    expect(second.settings.getState().niveau).toBe(2);
+  });
+});
+
+describe("projection : actions du brouillon (lot G3, RG-21)", () => {
+  it("règle un mois, borné (0 à 1 000 % ou 1 milliard de ventes) et entier", () => {
+    const { calc } = make();
+    calc.getState().setProjectionValue(0, 150.6);
+    expect(calc.getState().calcul.projection.valeurs[0]).toBe(151);
+    calc.getState().setProjectionValue(1, 5000);
+    expect(calc.getState().calcul.projection.valeurs[1]).toBe(1000);
+    calc.getState().setProjectionValue(2, -4);
+    expect(calc.getState().calcul.projection.valeurs[2]).toBe(0);
+    calc.getState().setProjectionValue(3, Number.NaN);
+    expect(calc.getState().calcul.projection.valeurs[3]).toBe(0);
+    calc.getState().setProjectionMode("unites");
+    calc.getState().setProjectionValue(4, 5000);
+    expect(calc.getState().calcul.projection.valeurs[4]).toBe(5000);
+  });
+
+  it("ignore un mois qui n'existe pas", () => {
+    const { calc } = make();
+    const before = calc.getState().calcul.projection;
+    calc.getState().setProjectionValue(12, 5);
+    calc.getState().setProjectionValue(-1, 5);
+    calc.getState().setProjectionValue(1.5, 5);
+    expect(calc.getState().calcul.projection).toEqual(before);
+  });
+
+  it("change de mode en convertissant, et revient à « même chose chaque mois »", () => {
+    const { calc } = make();
+    calc.getState().setVolume(2000);
+    calc.getState().setProjectionMode("unites");
+    expect(calc.getState().calcul.projection.valeurs[0]).toBe(2000);
+    calc.getState().setProjectionValue(0, 10);
+    calc.getState().resetProjection();
+    expect(calc.getState().calcul.projection.valeurs.every((v) => v === 2000)).toBe(true);
+    calc.getState().setProjectionMode("pourcent");
+    calc.getState().setProjectionValue(0, 10);
+    calc.getState().resetProjection();
+    expect(calc.getState().calcul.projection.valeurs.every((v) => v === 100)).toBe(true);
   });
 });

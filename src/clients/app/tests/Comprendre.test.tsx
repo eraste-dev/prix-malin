@@ -46,7 +46,7 @@ describe("un article", () => {
   });
 
   it("reprend les chiffres de l'utilisateur quand il a un calcul (« votre activité »)", () => {
-    seedDraft(bissap({ coutDirect: { mode: "total", total: 300, lignes: [] } }));
+    seedDraft(bissap({ coutDirect: { pertePct: 0, mode: "total", total: 300, lignes: [] } }));
     window.location.hash = "#/comprendre/cout-direct";
     render(<App />);
     expect(screen.getByTestId("article-example")).toHaveTextContent(/Dans votre calcul : 300 F/);

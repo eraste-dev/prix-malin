@@ -73,6 +73,9 @@ export default defineConfig(({ mode }) => {
       // de chargement (sinon « Invalid hook call » quand on lance un seul fichier de test).
       server: { deps: { inline: [/react-router/, /react-error-boundary/, /sonner/, /zustand/, /@gsap\/react/, /radix-ui/, /@radix-ui/] } },
       environment: "jsdom",
+      // 560+ tests avec GSAP : sur une machine chargée, 5 s ne suffisent plus à certains tests de saisie (L-39, L-42).
+      testTimeout: 15_000,
+      hookTimeout: 15_000,
       include: ["tests/**/*.test.{ts,tsx}"],
       setupFiles: ["tests/setup.ts"],
       coverage: {

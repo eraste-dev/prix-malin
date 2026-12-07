@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { BilanPanel } from "../components/BilanPanel";
 import { ChargeLines } from "../components/ChargeLines";
 import { PageHeader } from "../components/PageHeader";
 import { ShareList, type ProductShare } from "../components/ShareList";
+import { formatAmount, formatPercent } from "../lib/amount";
+import { portfolioOf } from "../lib/portfolio";
 import { allocateShare, pinnedPercent } from "../lib/shared";
-import { useActivityCharges, usePrices, useStores } from "../lib/storeContext";
+import { useActivityCharges, usePrices, useSettings, useStores } from "../lib/storeContext";
 import { sharedTotalOf } from "../lib/stores";
 
 /** Mon activité (E10) : les charges du mois saisies une seule fois, réparties entre les produits au prorata des ventes. */
@@ -14,6 +17,8 @@ export function ActivitePage() {
   const [focusId, setFocusId] = useState<string | null>(null);
   const actions = stores.activity.getState();
   const total = sharedTotalOf(charges);
+  const niveau = useSettings((state) => state.niveau);
+  const portfolio = portfolioOf(prices);
 
   const percents = useActivityCharges((state) => state.percents);
 
@@ -74,6 +79,33 @@ export function ActivitePage() {
           )}
         </section>
       )}
+
+      {niveau >= 2 && portfolio.rows.length > 0 && (
+        <section aria-label="Qui paie mes charges ?" className="grid gap-3">
+          <h2 className="text-xl font-light">Qui paie mes charges ?</h2>
+          <p className="text-muted-foreground">
+            Ce que chaque produit rapporte par mois avant vos charges fixes. Le produit en tête est celui qui paie le
+            plus votre loyer et vos frais.
+          </p>
+          <ul data-testid="portfolio" className="grid list-none gap-2 rounded-3xl bg-card p-5">
+            {portfolio.rows.map((row) => (
+              <li key={row.id} className="flex justify-between gap-4">
+                <span className="min-w-0 break-words">{row.nom === "" ? "Sans nom" : row.nom}</span>
+                <span className="shrink-0 tabular-nums">
+                  {formatAmount(Math.round(row.monthlyContribution))} F · {Math.round(row.share * 100)} %
+                </span>
+              </li>
+            ))}
+          </ul>
+          {portfolio.weightedMargin !== null && (
+            <p data-testid="portfolio-margin">
+              En moyenne, sur 100 F de ventes, il vous reste {formatPercent(Math.round(portfolio.weightedMargin * 1000) / 10)} F avant
+              vos charges fixes.
+            </p>
+          )}
+        </section>
+      )}
+      {niveau >= 3 && <BilanPanel />}
     </>
   );
 }

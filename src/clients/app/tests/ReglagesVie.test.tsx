@@ -89,7 +89,8 @@ describe("mouvement de Réglages", () => {
     await user.click(screen.getByRole("radio", { name: /sombre/i }));
     expect(timeline).not.toHaveBeenCalled();
     expect(fromTo).not.toHaveBeenCalled();
-    expect(container.querySelector("[style]")).toBeNull();
+    // Le contrôle segmenté (Radix) pose lui-même `outline` et `--gap` : seul un style posé par GSAP serait un résidu.
+    expect(container.querySelector("[style]:not([data-slot='toggle-group'])")).toBeNull();
   });
 
   it("mouvement autorisé : les sections jouent une timeline", () => {

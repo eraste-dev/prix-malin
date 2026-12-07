@@ -1,4 +1,4 @@
-import type { AnalysisInput, PricingInput } from "@prix-malin/domain";
+import { DEFAULT_VAT_RATE_PCT, MAX_LOSS_PCT, type AnalysisInput, type CostLine, type PricingInput } from "@prix-malin/domain";
 import { z } from "zod";
 import { DEFAULT_ACTIVITY_ID, findActivity, type ActivityId } from "./activity";
 
@@ -9,6 +9,13 @@ import { DEFAULT_ACTIVITY_ID, findActivity, type ActivityId } from "./activity";
 
 export const SCHEMA_VERSION = 1 as const;
 
+/** Nombre de mois de la projection (RG-21). */
+export const PROJECTION_MONTHS = 12;
+const flatProjection = () => ({ mode: "pourcent" as const, valeurs: Array.from({ length: PROJECTION_MONTHS }, () => 100) });
+
+/** Taux de TVA maximal que l'on laisse saisir (RG-06) ; la valeur par défaut est celle du moteur. */
+export const MAX_VAT_RATE_PCT = 30;
+
 const amount = z.number().int().min(0).max(1_000_000_000);
 const quantity = z.number().min(0).max(1_000_000);
 const idString = z.string().min(1).max(64);
@@ -17,6 +24,16 @@ const modeSchema = z.enum(["total", "detail"]);
 
 export const costLineSchema = z.object({ id: idString, label: shortText, quantity, unitPrice: amount });
 export const chargeLineSchema = z.object({ id: idString, label: shortText, amount });
+/** Matière première : prix d'un achat (sac, carton…) et nombre d'unités vendables qu'il permet de produire (RG-28). */
+export const materialSchema = z.object({
+  id: idString,
+  label: shortText,
+  prix: amount,
+  unite: z.string().max(20),
+  rendement: z.number().min(0).max(1_000_000),
+});
+/** Frais lié aux ventes : un montant par vente, ou par mois (réparti sur le volume), RG-26. */
+export const variableFeeSchema = z.object({ id: idString, label: shortText, montant: amount, par: z.enum(["vente", "mois"]) });
 
 export const calculSchema = z.object({
   schema: z.literal(SCHEMA_VERSION),
@@ -24,18 +41,43 @@ export const calculSchema = z.object({
   type: z.enum(["resale", "making", "service"]),
   nom: shortText,
   unite: z.string().max(40),
-  coutDirect: z.object({ mode: modeSchema, total: amount.nullable(), lignes: z.array(costLineSchema).max(50) }),
+  coutDirect: z.object({
+    mode: modeSchema,
+    total: amount.nullable(),
+    lignes: z.array(costLineSchema).max(50),
+    /** Part de ce qu'on achète qui se perd (casse, invendus), de 0 à 50 % (RG-13). Absent des anciens enregistrements. */
+    pertePct: z.number().min(0).max(MAX_LOSS_PCT).default(0),
+  }),
   chargesFixes: z.object({
     mode: modeSchema,
     total: amount.nullable(),
     lignes: z.array(chargeLineSchema).max(50),
     source: z.enum(["propre", "activite"]),
   }),
+  /** Projection sur 12 mois : par mois, des ventes en unités ou en % des ventes par mois (RG-21). Absente des anciens enregistrements. */
+  projection: z
+    .object({
+      mode: z.enum(["unites", "pourcent"]),
+      valeurs: z.array(z.number().min(0).max(1_000_000_000)).length(PROJECTION_MONTHS),
+    })
+    .default(flatProjection),
+  /** Matières premières de « Je fabrique », ajoutées au coût direct. Absent des anciens enregistrements. */
+  matieres: z.array(materialSchema).max(30).default([]),
+  /** Frais variables (transport, commissions, gaz…), ajoutés au coût direct. Absent des anciens enregistrements. */
+  fraisVariables: z.array(variableFeeSchema).max(20).default([]),
   volume: z.number().int().min(1).max(1_000_000_000).nullable(),
   marge: z.number().min(0).max(70),
+  /** Marge en pourcentage du prix (RG-04) ou en montant fixe par unité (RG-25). Absent des anciens enregistrements. */
+  margeMode: z.enum(["pourcent", "montant"]).default("pourcent"),
+  margeMontant: amount.nullable().default(null),
   frais: z.number().min(0).max(20),
   arrondi: z.object({ actif: z.boolean(), pas: z.number().min(1).max(100_000) }),
-  tva: z.object({ actif: z.boolean(), base: z.enum(["HT", "TTC"]) }),
+  tva: z.object({
+    actif: z.boolean(),
+    base: z.enum(["HT", "TTC"]),
+    /** Taux en % (0 à 30), 18 par défaut ; absent des anciens enregistrements. */
+    taux: z.number().min(0).max(MAX_VAT_RATE_PCT).default(DEFAULT_VAT_RATE_PCT),
+  }),
   concurrent: amount.nullable(),
   prixActuel: amount.nullable(),
   modeResultat: z.enum(["conseille", "monPrix"]),
@@ -48,6 +90,8 @@ export const calculSchema = z.object({
 export type Calcul = z.infer<typeof calculSchema>;
 export type CostLineItem = z.infer<typeof costLineSchema>;
 export type ChargeLineItem = z.infer<typeof chargeLineSchema>;
+export type VariableFeeItem = z.infer<typeof variableFeeSchema>;
+export type MaterialItem = z.infer<typeof materialSchema>;
 export type InputMode = z.infer<typeof modeSchema>;
 export type ResultMode = Calcul["modeResultat"];
 
@@ -73,13 +117,18 @@ export function newCalcul(type: ActivityId = DEFAULT_ACTIVITY_ID, options: NewCa
     type,
     nom: "",
     unite: activity.unit,
-    coutDirect: { mode: "total", total: null, lignes: [] },
+    coutDirect: { mode: "total", total: null, lignes: [], pertePct: 0 },
     chargesFixes: { mode: "total", total: null, lignes: [], source: "propre" },
+    matieres: [],
+    fraisVariables: [],
+    projection: flatProjection(),
     volume: null,
     marge: activity.marginPct,
+    margeMode: "pourcent",
+    margeMontant: null,
     frais: activity.feePct,
     arrondi: { actif: true, pas: activity.roundingStep },
-    tva: { actif: false, base: "HT" },
+    tva: { actif: false, base: "HT", taux: DEFAULT_VAT_RATE_PCT },
     concurrent: null,
     prixActuel: null,
     modeResultat: "conseille",
@@ -112,18 +161,30 @@ export function isCalculModified(calcul: Calcul): boolean {
     calcul.frais !== defaults.feePct ||
     !calcul.arrondi.actif ||
     calcul.arrondi.pas !== defaults.roundingStep ||
-    calcul.tva.actif
+    calcul.tva.actif ||
+    calcul.margeMode !== "pourcent"
   );
 }
 
 /** Évite les décimales parasites des flottants (0,1 × 3). */
 const tidy = (value: number): number => Math.round(value * 1_000_000) / 1_000_000;
 
-/** Coût direct par unité, ou `null` tant que rien n'est saisi. */
+/** Coût d'une matière par unité produite : prix d'achat ÷ rendement ; 0 tant que le rendement manque (RG-28). */
+export function materialCostOf(material: MaterialItem): number {
+  return material.rendement > 0 ? tidy(material.prix / material.rendement) : 0;
+}
+
+/** Total des matières premières par unité produite (RG-28). */
+export function materialsTotalOf(calcul: Calcul): number {
+  return tidy(calcul.matieres.reduce((sum, material) => sum + materialCostOf(material), 0));
+}
+
+/** Coût direct par unité (saisi + matières premières), ou `null` tant que rien n'est saisi. */
 export function directTotalOf(calcul: Calcul): number | null {
   const { mode, total, lignes } = calcul.coutDirect;
-  if (mode === "total") return total;
-  return lignes.length === 0 ? null : tidy(lignes.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0));
+  const entered = mode === "total" ? total : lignes.length === 0 ? null : tidy(lignes.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0));
+  if (calcul.matieres.length === 0) return entered;
+  return tidy((entered ?? 0) + materialsTotalOf(calcul));
 }
 
 /** Charges fixes du mois, ou `null` tant que rien n'est saisi. */
@@ -133,16 +194,43 @@ export function chargesTotalOf(calcul: Calcul): number | null {
   return lignes.length === 0 ? null : tidy(lignes.reduce((sum, line) => sum + line.amount, 0));
 }
 
+/** Applique la part perdue à chaque ligne de coût ; aucune clé quand il n'y a pas de perte (RG-13). */
+function withLoss(lines: readonly CostLine[], lossPct: number): readonly CostLine[] {
+  return lossPct > 0 ? lines.map((line) => ({ ...line, lossPct })) : lines;
+}
+
+/** Lignes de coût direct telles que saisies (total unique, ou détail). */
+function enteredLines(calcul: Calcul): readonly CostLine[] {
+  const { coutDirect } = calcul;
+  if (coutDirect.mode === "detail") {
+    return coutDirect.lignes.map((line) => ({ quantity: line.quantity, unitPrice: line.unitPrice }));
+  }
+  return coutDirect.total === null ? [] : [{ quantity: 1, unitPrice: coutDirect.total }];
+}
+
+/** Une ligne par matière première : prix d'achat ÷ rendement (RG-28). */
+function materialLines(calcul: Calcul): readonly CostLine[] {
+  return calcul.matieres.filter((material) => material.rendement > 0).map((material) => ({ quantity: 1, unitPrice: materialCostOf(material) }));
+}
+
+/** Frais variables convertis en coût par vente ; un frais mensuel est réparti sur le volume (ignoré sans volume). */
+function feeLines(calcul: Calcul): readonly CostLine[] {
+  return calcul.fraisVariables.flatMap((fee) => {
+    if (fee.par === "vente") return [{ quantity: 1, unitPrice: fee.montant }];
+    return calcul.volume === null ? [] : [{ quantity: 1, unitPrice: fee.montant / calcul.volume }];
+  });
+}
+
+/** Total des frais variables par vente (RG-26). */
+export function feesPerSaleOf(calcul: Calcul): number {
+  return tidy(feeLines(calcul).reduce((sum, line) => sum + line.unitPrice, 0));
+}
+
 /** Entrées du moteur pour analyser un prix imposé (pas de marge souhaitée). */
 export function toAnalysisInput(calcul: Calcul): AnalysisInput {
   const { coutDirect, chargesFixes } = calcul;
   return {
-    directLines:
-      coutDirect.mode === "total"
-        ? coutDirect.total === null
-          ? []
-          : [{ quantity: 1, unitPrice: coutDirect.total }]
-        : coutDirect.lignes.map((line) => ({ quantity: line.quantity, unitPrice: line.unitPrice })),
+    directLines: [...withLoss([...enteredLines(calcul), ...materialLines(calcul)], coutDirect.pertePct), ...feeLines(calcul)],
     fixedMonthly:
       chargesFixes.mode === "total"
         ? chargesFixes.total === null
@@ -152,11 +240,14 @@ export function toAnalysisInput(calcul: Calcul): AnalysisInput {
     monthlyVolume: calcul.volume ?? 0,
     feePct: calcul.frais,
     rounding: { enabled: calcul.arrondi.actif, step: calcul.arrondi.pas },
-    vat: { enabled: calcul.tva.actif, base: calcul.tva.base },
+    vat: { enabled: calcul.tva.actif, base: calcul.tva.base, ratePct: calcul.tva.taux },
   };
 }
 
 /** Entrées du moteur pour calculer le prix conseillé. */
 export function toPricingInput(calcul: Calcul): PricingInput {
-  return { ...toAnalysisInput(calcul), marginPct: calcul.marge };
+  const analysis = toAnalysisInput(calcul);
+  return calcul.margeMode === "montant"
+    ? { ...analysis, marginAmount: calcul.margeMontant ?? 0 }
+    : { ...analysis, marginPct: calcul.marge };
 }

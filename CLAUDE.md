@@ -39,7 +39,7 @@ How the engine fits together (spans several files):
 Domain rules that are easy to get wrong:
 - Margin is a share of the **selling price** (RG-04), not of cost. Payment fees are computed on the **HT price** (decision Q-07).
 - Rounding is always **upward**, never below the raw price: to the chosen step when enabled, to the next franc when disabled. In TTC mode the **TTC** price is rounded and HT is derived (RG-06); the HT/TTC switch also sets the base of the competitor price and of a user-entered price.
-- VAT is optional, off by default, single rate (18%); it is never a cost nor part of the margin. Costs are entered as paid.
+- VAT is optional, off by default, one rate per price (18% by default, editable 0-30%); it is never a cost nor part of the margin. Margin can be a percentage of the price (RG-04) or a fixed amount per unit (RG-25). Costs are entered as paid.
 - Limits: margin 0-70, fees 0-20, volume an integer ≥ 1.
 
 **App (`src/clients/app`)** — how it fits together:

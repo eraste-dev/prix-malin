@@ -5,7 +5,7 @@ import { computeOutcome } from "../src/lib/outcome";
 /** Résultat d'un calcul : messages guidés (RG-02, RG-08), prix conseillé (RG-01 à RG-06), mon prix (RG-09), concurrent (RG-10). */
 const BISSAP: Calcul = {
   ...newCalcul("making", { now: "2026-11-18T10:00:00.000Z", id: "c1" }),
-  coutDirect: { mode: "total", total: 210, lignes: [] },
+  coutDirect: { pertePct: 0, mode: "total", total: 210, lignes: [] },
   chargesFixes: { mode: "total", total: 220000, lignes: [], source: "propre" },
   volume: 2000,
 };
@@ -29,14 +29,14 @@ describe("messages guidés tant que le calcul est incomplet", () => {
   it("aucun coût du tout (direct et charges à 0) : demande ce que coûte une vente (RG-02)", () => {
     const outcome = computeOutcome({
       ...BISSAP,
-      coutDirect: { mode: "total", total: 0, lignes: [] },
+      coutDirect: { pertePct: 0, mode: "total", total: 0, lignes: [] },
       chargesFixes: { mode: "total", total: 0, lignes: [], source: "propre" },
     });
     expect("message" in outcome && outcome.message).toMatch(/vous coûte une vente/i);
   });
 
   it("un coût direct nul reste calculable tant que les charges ne le sont pas (service sans matière)", () => {
-    const outcome = computeOutcome({ ...BISSAP, coutDirect: { mode: "total", total: 0, lignes: [] } });
+    const outcome = computeOutcome({ ...BISSAP, coutDirect: { pertePct: 0, mode: "total", total: 0, lignes: [] } });
     expect("data" in outcome).toBe(true);
   });
 });
@@ -55,7 +55,7 @@ describe("prix conseillé", () => {
   it("le détail des lignes donne le même prix que le total équivalent", () => {
     const detailed: Calcul = {
       ...BISSAP,
-      coutDirect: { mode: "detail", total: null, lignes: [{ id: "a", label: "Matières", quantity: 1, unitPrice: 210 }] },
+      coutDirect: { pertePct: 0, mode: "detail", total: null, lignes: [{ id: "a", label: "Matières", quantity: 1, unitPrice: 210 }] },
       chargesFixes: { mode: "detail", total: null, source: "propre", lignes: [{ id: "b", label: "Loyer", amount: 100000 }, { id: "c", label: "Salaire", amount: 120000 }] },
     };
     const outcome = computeOutcome(detailed);

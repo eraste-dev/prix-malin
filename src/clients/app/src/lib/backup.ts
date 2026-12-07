@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_BILANS, type Bilan } from "./bilans";
 import { savedPriceSchema, type AppStores, type SavedPrice } from "./stores";
 
 /*
@@ -18,20 +19,23 @@ const envelopeSchema = z.object({
   schema: z.number().int(),
   exportedAt: z.string().max(40),
   prices: z.array(z.unknown()).max(MAX_BACKUP_PRICES),
+  // Absent des sauvegardes d'avant le lot G4 : le schéma reste 1, le champ est facultatif.
+  bilans: z.array(z.unknown()).max(MAX_BILANS).default([]),
 });
 
 export function backupFileName(now: Date = new Date()): string {
   return `prix-malin-${now.toISOString().slice(0, 10)}.json`;
 }
 
-export function buildBackup(prices: readonly SavedPrice[], now: Date = new Date()): string {
-  return JSON.stringify({ app: BACKUP_APP, schema: BACKUP_SCHEMA, exportedAt: now.toISOString(), prices }, null, 2);
+export function buildBackup(prices: readonly SavedPrice[], now: Date = new Date(), bilans: readonly Bilan[] = []): string {
+  const body = { app: BACKUP_APP, schema: BACKUP_SCHEMA, exportedAt: now.toISOString(), prices, ...(bilans.length > 0 ? { bilans } : {}) };
+  return JSON.stringify(body, null, 2);
 }
 
 export type BackupFailure = "UNREADABLE" | "NOT_A_BACKUP" | "NEWER_VERSION" | "TOO_LARGE";
 
 export type BackupRead =
-  | { readonly ok: true; readonly prices: readonly SavedPrice[]; readonly rejected: number }
+  | { readonly ok: true; readonly prices: readonly SavedPrice[]; readonly bilans: readonly unknown[]; readonly rejected: number }
   | { readonly ok: false; readonly reason: BackupFailure };
 
 export function readBackup(text: string): BackupRead {
@@ -50,11 +54,11 @@ export function readBackup(text: string): BackupRead {
     const parsed = savedPriceSchema.safeParse(entry);
     return parsed.success ? [parsed.data] : [];
   });
-  return { ok: true, prices, rejected: envelope.data.prices.length - prices.length };
+  return { ok: true, prices, bilans: envelope.data.bilans, rejected: envelope.data.prices.length - prices.length };
 }
 
 export type ImportReport =
-  | { readonly ok: true; readonly added: number; readonly skipped: number; readonly rejected: number }
+  | { readonly ok: true; readonly added: number; readonly skipped: number; readonly rejected: number; readonly bilansAdded: number }
   | { readonly ok: false; readonly reason: BackupFailure };
 
 /** Ajoute les prix absents ; un prix déjà présent (même identifiant) est ignoré : importer deux fois ne duplique rien. */
@@ -62,5 +66,6 @@ export function importBackup(stores: AppStores, text: string): ImportReport {
   const read = readBackup(text);
   if (!read.ok) return read;
   const { added, skipped } = stores.prices.getState().merge(read.prices);
-  return { ok: true, added, skipped, rejected: read.rejected };
+  const bilansAdded = stores.bilans.getState().merge(read.bilans);
+  return { ok: true, added, skipped, rejected: read.rejected, bilansAdded };
 }

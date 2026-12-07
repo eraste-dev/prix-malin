@@ -43,9 +43,9 @@ export function ResultCard({ result, calcul }: ResultCardProps) {
             beat={RESULT_BEAT.price}
             data-testid="price"
             data-tour="price"
-            className="text-5xl font-light whitespace-nowrap tabular-nums"
+            className="flex flex-wrap items-baseline gap-x-2 text-5xl font-light tabular-nums"
           >
-            {formatAmount(data.customerPrice)}{" "}
+            <span className="whitespace-nowrap">{formatAmount(data.customerPrice)}</span>{" "}
             <span className="text-base font-medium text-muted-foreground">F CFA{vat ? ` ${calcul.tva.base}` : ""}</span>
           </Reveal>
         </PriceTag>
@@ -91,7 +91,7 @@ export function ResultCard({ result, calcul }: ResultCardProps) {
         <WhyPrice
           data={data}
           volume={calcul.volume ?? 0}
-          targetMarginPct={own ? null : calcul.marge}
+          targetMarginPct={own || calcul.margeMode === "montant" ? null : calcul.marge}
           feePct={calcul.frais}
           roundingStep={calcul.arrondi.pas}
         />

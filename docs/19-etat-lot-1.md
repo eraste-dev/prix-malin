@@ -74,6 +74,10 @@ Hors parcours demandé par le propriétaire : stepper vertical fixe (rail de pro
 6. **Contrôler les contrastes** des paires de couleurs restantes (pastilles, tuiles, bandeaux) avec `designmd lint` (L-25, demande d'autorisation).
 7. **Hébergement et déploiement** (ADR-0009, Q-22) : rien n'est publié.
 
+## Lot 1.1 — contrôle de gestion (2026-12-07)
+
+Livrés et en attente de recette par le propriétaire : TVA à taux modifiable, marge en montant, frais variables, matières premières, pertes, seuil, remise, coût cible, « et si », niveaux de lecture, projection 12 mois, « qui paie mes charges », bilan du mois (réel et écarts). Détail et recette : [docs/20](20-modifs-post-reunion.md), [docs/23](23-recette.md).
+
 ## Ensuite (lots suivants)
 
 API et back-office B0 (contenu et configuration servis), site public indexé, puis B1 à B3 — [docs/09](09-vision-systeme.md). Le contenu pédagogique, la configuration et le stockage sont déjà versionnés avec schéma pour que ce soit un branchement, pas une refonte (ADR-0005, ADR-0012).

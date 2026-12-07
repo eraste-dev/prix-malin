@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
+import type { BilansState } from "./bilans";
 import { browserStorage, type StorageAdapter } from "./storage";
 import {
   createAppStores,
@@ -50,4 +51,8 @@ export function useSettings<T>(selector: (state: SettingsState) => T): T {
 
 export function useActivityCharges<T>(selector: (state: ActivityState) => T): T {
   return useStore(useStores().activity, selector);
+}
+
+export function useBilans<T>(selector: (state: BilansState) => T): T {
+  return useStore(useStores().bilans, selector);
 }

@@ -8,7 +8,7 @@ export function bissap(overrides: Partial<Calcul> = {}): Calcul {
     ...newCalcul("making"),
     nom: "Jus de bissap",
     unite: "bouteille",
-    coutDirect: { mode: "total", total: 210, lignes: [] },
+    coutDirect: { pertePct: 0, mode: "total", total: 210, lignes: [] },
     chargesFixes: { mode: "total", total: 220000, lignes: [], source: "propre" },
     volume: 2000,
     ...overrides,
@@ -26,4 +26,11 @@ export function seedPrices(names: readonly string[], overrides: Partial<Calcul> 
 /** Remplit le brouillon stocké avec un calcul. */
 export function seedDraft(calcul: Calcul): void {
   createAppStores(browserStorage()).calc.getState().load(calcul);
+}
+
+/** Règle le niveau de lecture et le taux de TVA par défaut avant d'afficher l'app (lot G2). */
+export function seedSettings(patch: { niveau?: 1 | 2 | 3; tvaDefaut?: number }): void {
+  const { settings } = createAppStores(browserStorage());
+  if (patch.niveau !== undefined) settings.getState().setNiveau(patch.niveau);
+  if (patch.tvaDefaut !== undefined) settings.getState().setTvaDefaut(patch.tvaDefaut);
 }

@@ -94,7 +94,7 @@ describe("importBackup", () => {
 
     const report = importBackup(target, text);
 
-    expect(report).toEqual({ ok: true, added: 1, skipped: 0, rejected: 0 });
+    expect(report).toEqual({ ok: true, added: 1, skipped: 0, rejected: 0, bilansAdded: 0 });
     expect(target.prices.getState().prices.map((p) => p.nom).sort()).toEqual(["Existant", "Importé"]);
   });
 
@@ -104,7 +104,7 @@ describe("importBackup", () => {
 
     const report = importBackup(target, text);
 
-    expect(report).toEqual({ ok: true, added: 0, skipped: 1, rejected: 0 });
+    expect(report).toEqual({ ok: true, added: 0, skipped: 1, rejected: 0, bilansAdded: 0 });
     expect(target.prices.getState().prices).toHaveLength(1);
   });
 

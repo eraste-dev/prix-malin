@@ -33,6 +33,24 @@ Mise à jour 2026-11-18. Les réponses sont reportées dans les documents concer
 | Q-25 | Site public indexé | **Oui** : site distinct de l'app (accueil, articles pédagogiques, calculateur d'entrée), alimenté par le même contenu que le back-office. Stack et date : voir [09 §7](09-vision-systeme.md). | 2026-11-18 |
 | Q-24 | Calendrier | **Aucune date cible** : on privilégie la qualité. Le découpage en lots se fait par dépendances, pas par échéances. | 2026-11-18 |
 
+## Décidées le 2026-12-07 (recommandations de docs/20 et docs/21 validées)
+
+| ID | Sujet | Décision | Reporté dans |
+|---|---|---|---|
+| Q-30 | « Montant fixe » | Marge en **F par unité** (mode montant), en plus du pourcentage ; les frais restent sur le prix HT | [20](20-modifs-post-reunion.md) lot A2 |
+| Q-31 | « Fix indirects (variable) » | **Frais variables par vente**, intégrés au coût direct | lot B1 |
+| Q-32 | Projection | Le % se calcule sur le **volume de base** | lot G3 |
+| Q-33 | Origine de « Simulprix » | Spécification fonctionnelle uniquement, **aucun code ni texte copié** ; l'origine reste à confirmer par le propriétaire (Q-21) | [22](22-workflow-integration.md) |
+| Q-34 | Taux de TVA | **Un taux par prix**, défaut dans Réglages | lot A1 |
+| Q-35 | Rentabilité et projection | Pour **tous les types** ; matières premières seulement pour « Je fabrique » | lots C, G3 |
+| Q-36 | Type « restauration » | **Pas de nouveau type** : rangé dans « Je fabrique » | lot C |
+| Q-37 | Périmètre G1 | Les cinq notions retenues (pertes, remise, coût cible, « et si ? », seuil détaillé) | [21](21-controle-de-gestion.md) |
+| Q-38 | Niveaux de lecture | **Choix explicite**, modifiable, pas de déblocage automatique | lot G2 |
+| Q-39 | Bilan du mois | Rattaché **à un prix** ; charges au niveau de l'activité | lot G4 |
+| Q-40 | Trésorerie (RG-24) | **Après** le retour des utilisateurs (reporté) | lot G4 |
+| Q-41 | Cadence du suivi | **Mensuelle** au départ | lot G4 |
+| Q-42 | Validation des formules | La comptable valide les formules **avant** le code ; en autonomie, les formules sont écrites dans `docs/03` avec vecteurs de test et marquées « à valider » | [22](22-workflow-integration.md) |
+
 ## Questions encore ouvertes
 
 | ID | Question | Pourquoi ça compte | Ma recommandation |

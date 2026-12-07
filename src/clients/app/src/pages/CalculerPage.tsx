@@ -14,6 +14,10 @@ import { HelpButton } from "../components/HelpButton";
 import { LockedHint } from "../components/LockedHint";
 import { PageHeader } from "../components/PageHeader";
 import { RemunerationReminder } from "../components/RemunerationReminder";
+import { RawMaterials } from "../components/RawMaterials";
+import { VariableFees } from "../components/VariableFees";
+import { ProjectionPanel } from "../components/ProjectionPanel";
+import { ManagementPanel } from "../components/ManagementPanel";
 import { ResultCard } from "../components/ResultCard";
 import { SaveSheet } from "../components/SaveSheet";
 import { Segmented } from "../components/Segmented";
@@ -24,14 +28,14 @@ import { TextField } from "../components/TextField";
 import { TextAction } from "../components/TextAction";
 import { Tip } from "../components/Tip";
 import { formatAmount, formatMoney } from "../lib/amount";
-import { REMUNERATION_LABEL } from "../lib/charges";
-import { chargesTotalOf, directTotalOf, type ResultMode } from "../lib/model";
+import { chargePresetsFor, REMUNERATION_LABEL } from "../lib/charges";
+import { chargesTotalOf, directTotalOf, feesPerSaleOf, materialsTotalOf, type ResultMode } from "../lib/model";
 import { BEAT } from "../lib/motion";
 import { computeOutcome, type OutcomeResult } from "../lib/outcome";
 import { buildSummary, defaultPriceName } from "../lib/share";
 import { pinnedPercent, withSharedCharges, type ShareProduct } from "../lib/shared";
 import { computeStepStatuses, describeSteps, STEP_TITLES } from "../lib/steps";
-import { useActivityCharges, useCalc, usePrices, useStores } from "../lib/storeContext";
+import { useActivityCharges, useCalc, usePrices, useSettings, useStores } from "../lib/storeContext";
 import { sharedTotalOf } from "../lib/stores";
 import { useActivity } from "../lib/useActivity";
 
@@ -46,6 +50,7 @@ export function CalculerPage() {
   const navigate = useNavigate();
   const calcul = useCalc((state) => state.calcul);
   const linkedPriceId = useCalc((state) => state.linkedPriceId);
+  const niveau = useSettings((state) => state.niveau);
   const canUpdate = usePrices((state) => state.prices.some((price) => price.id === linkedPriceId));
   const actions = stores.calc.getState();
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -253,6 +258,24 @@ export function CalculerPage() {
                     expandedLabel="Revenir au total des coûts"
                     onToggle={() => actions.setCostMode(coutDirect.mode === "total" ? "detail" : "total")}
                   />
+                  {calcul.type === "making" && (
+                    <RawMaterials
+                      materials={calcul.matieres}
+                      perUnit={materialsTotalOf(calcul)}
+                      focusId={focusId}
+                      onAdd={() => setFocusId(actions.addMaterial())}
+                      onUpdate={actions.updateMaterial}
+                      onRemove={actions.removeMaterial}
+                    />
+                  )}
+                  <VariableFees
+                    fees={calcul.fraisVariables}
+                    perSale={feesPerSaleOf(calcul)}
+                    focusId={focusId}
+                    onAdd={() => setFocusId(actions.addVariableFee())}
+                    onUpdate={actions.updateVariableFee}
+                    onRemove={actions.removeVariableFee}
+                  />
                 </div>
 
                 {sharedMode ? (
@@ -276,6 +299,7 @@ export function CalculerPage() {
                         <FieldHeader title="Charges fixes du mois" help={chargesHelp} />
                         <ChargeLines
                           lines={chargesFixes.lignes}
+                          presets={chargePresetsFor(calcul.type)}
                           total={fixed}
                           focusId={focusId}
                           onTogglePreset={togglePreset}
@@ -374,6 +398,16 @@ export function CalculerPage() {
                         Partager
                       </Button>
                     </div>
+                    {niveau >= 2 ? (
+                      <>
+                        <ManagementPanel calcul={effective} data={result.data} />
+                        <ProjectionPanel calcul={effective} price={result.data.customerPrice} />
+                      </>
+                    ) : (
+                      <TextAction onClick={() => stores.settings.getState().setNiveau(2)}>
+                        Plus d'outils : marges, remise, seuil…
+                      </TextAction>
+                    )}
                   </>
                 ) : (
                   <LockedHint>{message}</LockedHint>

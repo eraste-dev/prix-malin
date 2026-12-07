@@ -17,7 +17,7 @@ const EXAMPLE: Calcul = {
   ...newCalcul("making"),
   nom: "Jus de bissap (exemple)",
   unite: "bouteille",
-  coutDirect: { mode: "total", total: 210, lignes: [] },
+  coutDirect: { pertePct: 0, mode: "total", total: 210, lignes: [] },
   chargesFixes: { mode: "total", total: 220000, lignes: [], source: "propre" },
   volume: 2000,
   remunerationRappelVu: true,
