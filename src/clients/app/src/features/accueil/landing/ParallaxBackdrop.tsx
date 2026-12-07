@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { PARALLAX, motionAllowed } from "@/shared/lib/motion";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP);
 
 /** Étiquettes de prix flottantes : la signature du produit (étiquette à œillet), à trois profondeurs. */
 const TAGS = [
@@ -30,6 +30,7 @@ export function ParallaxBackdrop({ trigger }: { readonly trigger: React.RefObjec
   useGSAP(
     () => {
       if (!motionAllowed() || ref.current === null || trigger.current === null) return;
+      gsap.registerPlugin(ScrollTrigger); // ici et non à l'import : le plugin lit `matchMedia`, absent hors navigateur
       gsap.utils.toArray<HTMLElement>("[data-depth]").forEach((layer) => {
         const depth = Number(layer.dataset["depth"] ?? 1);
         gsap.fromTo(

@@ -199,6 +199,6 @@ describe("effacer toutes mes données (confirmation renforcée)", () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.prices) as string).state.prices).toEqual([]);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.draft) as string).state.calcul.coutDirect.total).toBeNull();
     expect(settings().onboardingSeen).toBe(0);
-    expect(screen.getByRole("heading", { level: 1, name: /le bon prix/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /vendez au bon prix/i })).toBeInTheDocument();
   });
 });

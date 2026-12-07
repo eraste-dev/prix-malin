@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "@/App";
@@ -63,8 +63,11 @@ describe("menu Services", () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(trigger("Services"));
+    await waitFor(() => expect(trigger("Services")).toHaveAttribute("aria-expanded", "true"));
+    // Radix ouvre aussi au survol après un court délai : on le laisse passer, sinon il rouvrirait le menu après Échap.
+    await new Promise((resolve) => setTimeout(resolve, 350));
     await user.keyboard("{Escape}");
-    expect(trigger("Services")).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(trigger("Services")).toHaveAttribute("aria-expanded", "false"));
   });
 
   it("s'ouvre aussi au clavier", async () => {

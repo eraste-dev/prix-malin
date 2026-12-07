@@ -74,10 +74,11 @@ describe("sections", () => {
     expect(steps[2]).toHaveTextContent(/lisez votre prix/i);
   });
 
-  it("montre la vraie carte résultat de l'exemple du bissap, étiquetée « Exemple »", () => {
+  it("montre la vraie carte résultat de l'exemple du bissap, avec le choix des exemples", () => {
     render(<App />);
     const preview = section(/un prix, et pourquoi/i);
-    expect(within(preview).getByText("Exemple")).toBeInTheDocument();
+    expect(within(preview).getByRole("group", { name: /exemples de prix/i })).toBeInTheDocument();
+    expect(within(preview).getByRole("button", { name: "Jus de bissap" })).toHaveAttribute("aria-pressed", "true");
     expect(within(preview).getByRole("region", { name: /prix conseillé/i })).toHaveTextContent(/450/);
     expect(within(preview).getByRole("link", { name: /exemple guidé/i })).toHaveAttribute("href", "#/exemple");
   });
@@ -92,7 +93,7 @@ describe("sections", () => {
 
   it("propose trois articles de Comprendre sur le terrain", () => {
     render(<App />);
-    const field = section(/pensé pour le marché/i);
+    const field = section(/des mots simples/i);
     const links = within(field).getAllByRole("link", { name: /.+/ });
     expect(links).toHaveLength(3);
     for (const link of links) expect(link.getAttribute("href")).toMatch(/^#\/comprendre\//);

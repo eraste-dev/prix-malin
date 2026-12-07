@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Container } from "@/shared/layout/Container";
 import { SHOWCASE, motionAllowed } from "@/shared/lib/motion";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP);
 
 const RING = "absolute rounded-full border border-dashed border-hero-foreground/15";
 
@@ -155,6 +155,7 @@ export function Showcase() {
   useGSAP(
     () => {
       if (!motionAllowed() || ref.current === null) return;
+      gsap.registerPlugin(ScrollTrigger); // ici et non à l'import : le plugin lit `matchMedia`, absent hors navigateur
       const timeline = gsap.timeline({ scrollTrigger: { trigger: ref.current, start: SHOWCASE.startAt, once: true } });
       timeline
         .from("[data-card]", { y: SHOWCASE.cardPx, opacity: 0, duration: SHOWCASE.cardDuration, stagger: SHOWCASE.cardStagger, ease: "power2.out", clearProps: "transform,opacity" })

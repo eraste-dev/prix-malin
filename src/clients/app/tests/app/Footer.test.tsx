@@ -61,6 +61,7 @@ describe("pied de page", () => {
 
 describe("installer l'application", () => {
   it("sans proposition du navigateur, donne la consigne « Ajouter à l'écran d'accueil »", () => {
+    window.location.hash = "#/prix";
     render(<App />);
     expect(within(footer()).getByText(/ajouter à l'écran d'accueil/i)).toBeInTheDocument();
     expect(within(footer()).queryByRole("button", { name: /installer l'application/i })).not.toBeInTheDocument();
@@ -68,6 +69,7 @@ describe("installer l'application", () => {
 
   it("quand le navigateur propose l'installation, un bouton la déclenche", async () => {
     const user = userEvent.setup();
+    window.location.hash = "#/prix";
     render(<App />);
     const prompt = vi.fn(() => Promise.resolve());
     const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
@@ -94,5 +96,14 @@ describe("installer l'application", () => {
     render(<App />);
     expect(within(footer()).queryByText(/ajouter à l'écran d'accueil/i)).not.toBeInTheDocument();
     expect(within(footer()).queryByRole("heading", { name: /gardez prix malin/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("invitation à installer sur l'Accueil", () => {
+  it("vit dans l'appel final, une seule fois, et le pied de page ne la répète pas", () => {
+    window.location.hash = "#/";
+    render(<App />);
+    expect(within(footer()).queryByText(/ajouter à l'écran d'accueil/i)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/ajouter à l'écran d'accueil/i)).toHaveLength(1);
   });
 });

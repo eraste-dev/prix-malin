@@ -24,7 +24,7 @@ describe("premier lancement", () => {
 
   it("un drapeau illisible est traité comme un premier lancement, sans erreur", () => {
     localStorage.setItem(STORAGE_KEYS.settings, "n'importe quoi");
-    window.location.hash = "#/";
+    window.location.hash = "#/bienvenue";
     render(<App />);
     expect(card(/le bon prix/i)).toBeInTheDocument();
   });
