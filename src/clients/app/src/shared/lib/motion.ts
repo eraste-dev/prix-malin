@@ -171,3 +171,13 @@ export const LIVE_EXAMPLE = {
 
 /** Fond de l'appel final : parallaxe liée au défilement (`scrub`, en s de rattrapage) et flottement lent des étiquettes. */
 export const PARALLAX = { scrub: 0.6, floatSeconds: 6, floatPx: 12, travelPct: 28 } as const;
+
+/** Avatar 3D de l'accueil (« Un prix, et pourquoi »), en radians et secondes : orientation vers le pointeur, lissage. */
+export const AVATAR = {
+  yawMaxRad: 0.6,
+  pitchMaxRad: 0.22,
+  followPerSecond: 5,
+  pointerRangePx: 420,
+  fadeSeconds: 0.25,
+  bubbleSeconds: 2.6,
+} as const;

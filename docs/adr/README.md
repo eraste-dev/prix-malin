@@ -32,6 +32,7 @@ Chaque décision structurante est tracée ici : **contexte, options, choix, cons
 | [0014](0014-routage-par-hash.md) | Routage : react-router, adresses par hash | Proposée |
 | [0015](0015-visite-guidee-driverjs.md) | Visite guidée : driver.js (version épinglée) | Proposée |
 | [0016](0016-bilan-du-mois-reel.md) | Bilan du mois : le réel à côté du prévu | Proposée |
+| [0017](0017-avatar-3d-threejs.md) | Avatar 3D de l'Accueil : three.js épinglé, chargé à la demande | Proposée |
 
 ## Modèle
 

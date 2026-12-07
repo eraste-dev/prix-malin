@@ -9,6 +9,8 @@ import { ResultCard } from "@/features/calculer/components/ResultCard";
 import { cn } from "@/lib/utils";
 import { LIVE_EXAMPLE, motionAllowed } from "@/shared/lib/motion";
 import { LandingSection } from "./LandingSection";
+import { Avatar } from "./Avatar";
+import type { AvatarPhase } from "./avatarPhase";
 
 gsap.registerPlugin(useGSAP);
 
@@ -88,7 +90,7 @@ function FakeField({ spec, still }: { readonly spec: FieldSpec; readonly still: 
  * sans fin. Rien n’est saisissable. Il s’arrête au survol, au focus et avec le bouton pause (WCAG 2.2.2), et ne bouge
  * pas sous « réduire les animations » (champs remplis, carte visible ; les pastilles permettent de choisir).
  */
-function LiveExample() {
+function LiveExample({ onPhase }: { readonly onPhase: (phase: AvatarPhase) => void }) {
   const [index, setIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -100,6 +102,8 @@ function LiveExample() {
   const script = useRef<gsap.core.Timeline | null>(null);
   const runningNow = useRef(running);
   runningNow.current = running;
+  const phaseNow = useRef(onPhase);
+  phaseNow.current = onPhase;
 
   useGSAP(
     () => {
@@ -120,7 +124,7 @@ function LiveExample() {
         paused: !runningNow.current,
         onComplete: () => setIndex((value) => (value + 1) % SAMPLES.length),
       });
-      timeline.to(cursor, { opacity: 1, duration: 0.2 });
+      timeline.add(() => phaseNow.current("typing")).to(cursor, { opacity: 1, duration: 0.2 });
       fieldEls.forEach((field, position) => {
         const typed = field.querySelector<HTMLElement>("[data-typed]");
         const text = texts[position] ?? "";
@@ -145,6 +149,7 @@ function LiveExample() {
       });
       timeline
         .to(cursor, { opacity: 0, duration: 0.3 })
+        .add(() => phaseNow.current("result"))
         .to(result, { opacity: 1, duration: LIVE_EXAMPLE.revealSeconds, ease: "power2.out" })
         .to({}, { duration: LIVE_EXAMPLE.holdSeconds });
       script.current = timeline;
@@ -167,7 +172,7 @@ function LiveExample() {
       ref={rootRef}
       role="group"
       aria-label="Exemples de prix"
-      className="grid gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+      className="grid gap-4 lg:col-start-2 lg:row-span-3 lg:row-start-1"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -226,17 +231,21 @@ function LiveExample() {
 
 /** La vraie carte résultat, calculée par le moteur sur des exemples qui défilent, pas une maquette dessinée à la main. */
 export function ResultPreview() {
+  const [phase, setPhase] = useState<AvatarPhase>("idle");
   if (SAMPLES.length === 0) return null;
   return (
     <LandingSection
       title="Un prix, et pourquoi"
       intro="Chaque prix s'explique : ce que coûte la vente, votre part des charges, les frais de paiement et ce qui vous reste."
-      className="lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-x-16"
+      className="lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr_auto] lg:gap-x-16"
     >
-      <LiveExample />
+      <LiveExample onPhase={setPhase} />
+      <div className="grid place-items-center lg:col-start-1 lg:row-start-2 lg:place-items-start">
+        <Avatar phase={phase} />
+      </div>
       <Link
         to="/exemple"
-        className="inline-flex min-h-11 w-fit items-center rounded-md underline underline-offset-4 outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring lg:col-start-1 lg:row-start-2 lg:self-start"
+        className="inline-flex min-h-11 w-fit items-center rounded-md underline underline-offset-4 outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring lg:col-start-1 lg:row-start-3 lg:self-end"
       >
         Voir l'exemple guidé pas à pas
       </Link>

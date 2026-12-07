@@ -45,6 +45,8 @@ export default defineConfig(({ mode }) => {
               },
               workbox: {
                 globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,webp}"],
+                // L'avatar 3D (three.js + modèle) est un plus : il n'alourdit pas l'installation hors ligne (ADR-0017).
+                globIgnores: ["**/Avatar3D-*.js"],
                 cleanupOutdatedCaches: true,
                 navigateFallback: "index.html",
               },
