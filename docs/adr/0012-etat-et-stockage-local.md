@@ -14,7 +14,7 @@ L'app fonctionne **entièrement hors ligne** et garde les prix et les coûts sur
 
 ## Décision
 - **zustand** (stores vanilla + `persist`) pour trois stores : **brouillon** (le calcul en cours), **prix enregistrés**, **réglages**. Les stores sont créés au démarrage par `createAppStores(stockage)` et fournis par un contexte React : pas de singleton global, donc des tests isolés.
-- **zod** pour tous les schémas ([`model.ts`](../../src/clients/app/src/lib/model.ts), [`stores.ts`](../../src/clients/app/src/lib/stores.ts)). Chaque lecture est validée ; un contenu illisible ne fait jamais planter l'app : brouillon écarté et signalé, prix illisibles écartés un par un et comptés, réglages abîmés traités comme un premier lancement (E14, docs/14).
+- **zod** pour tous les schémas ([`model.ts`](../../src/clients/app/src/core/model.ts), [`stores.ts`](../../src/clients/app/src/data/stores/index.ts)). Chaque lecture est validée ; un contenu illisible ne fait jamais planter l'app : brouillon écarté et signalé, prix illisibles écartés un par un et comptés, réglages abîmés traités comme un premier lancement (E14, docs/14).
 - **`StorageAdapter`** (`getItem`, `setItem`, `removeItem`) : `browserStorage()` (localStorage, sans jamais lever d'erreur), `memoryStorage()` (tests, repli). Sous Capacitor, un adaptateur natif le remplacera.
 - **Schéma versionné** : `schema: 1` dans chaque calcul, `version: 1` dans l'enveloppe `persist`, `migrate` prêt pour la suite.
 - On ne stocke que les **données** (`partialize`), jamais les actions ni l'état d'intégrité.

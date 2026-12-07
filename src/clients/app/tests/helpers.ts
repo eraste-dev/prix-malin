@@ -1,6 +1,6 @@
-import { newCalcul, type Calcul } from "../src/lib/model";
-import { browserStorage } from "../src/lib/storage";
-import { createAppStores } from "../src/lib/stores";
+import { newCalcul, type Calcul } from "@/core/model";
+import { browserStorage } from "@/data/storage";
+import { createAppStores } from "@/data/stores/index";
 
 /** Un calcul complet (le bissap de docs/03 : 450 F), prêt à enregistrer. */
 export function bissap(overrides: Partial<Calcul> = {}): Calcul {

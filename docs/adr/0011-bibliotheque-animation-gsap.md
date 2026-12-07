@@ -18,7 +18,7 @@ Contraintes : poids total < 500 Ko compressés (NFR-04), `prefers-reduced-motion
 **GSAP**, via `gsap` et `@gsap/react` (`useGSAP`), pour **toutes** les animations de l'app (choix du propriétaire). Les composants Radix/shadcn qui animent leurs propres ouvertures (boîte de dialogue, info-bulle) gardent les classes `tw-animate-css` qui accompagnent ces composants : on ne réécrit pas du code copié de shadcn.
 
 Règles d'usage :
-- Un seul point d'entrée, `src/clients/app/src/lib/motion.ts` (préférence de mouvement `motionAllowed()`, durées, décalages, temps forts) ; aucun délai ou durée écrit dans un composant.
+- Un seul point d'entrée, `src/clients/app/src/shared/lib/motion.ts` (préférence de mouvement `motionAllowed()`, durées, décalages, temps forts) ; aucun délai ou durée écrit dans un composant.
 - **`prefers-reduced-motion`** : sans animation autorisée, rien n'est posé (l'élément reste visible, aucun style en ligne d'animation).
 - Les animations se règlent dans `useGSAP` avec `scope`, donc sont annulées au démontage.
 - L'état final est toujours porté par le DOM (attributs et classes) : l'animation ne fait que l'atteindre, donc les tests et les lecteurs d'écran voient la bonne valeur.

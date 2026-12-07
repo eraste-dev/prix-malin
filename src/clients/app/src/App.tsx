@@ -1,21 +1,21 @@
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
-import { BottomNav } from "./components/BottomNav";
-import { IntegrityBanners } from "./components/IntegrityBanners";
-import { PwaStatus } from "./components/PwaStatus";
-import { AppErrorBoundary } from "./components/AppErrorBoundary";
-import { AccueilPage } from "./pages/AccueilPage";
-import { ActivitePage } from "./pages/ActivitePage";
-import { CalculerPage } from "./pages/CalculerPage";
-import { ComprendrePage } from "./pages/ComprendrePage";
-import { ExamplePage } from "./pages/ExamplePage";
-import { MesPrixPage } from "./pages/MesPrixPage";
-import { OnboardingPage } from "./pages/OnboardingPage";
-import { ReglagesPage } from "./pages/ReglagesPage";
-import type { StorageAdapter } from "./lib/storage";
-import { StoreProvider, useSettings } from "./lib/storeContext";
-import { ThemeProvider, useThemeContext } from "./lib/themeContext";
+import { BottomNav } from "@/app/BottomNav";
+import { IntegrityBanners } from "@/app/IntegrityBanners";
+import { PwaStatus } from "@/app/PwaStatus";
+import { AppErrorBoundary } from "@/app/AppErrorBoundary";
+import { AccueilPage } from "@/features/accueil/AccueilPage";
+import { ActivitePage } from "@/features/activite/ActivitePage";
+import { CalculerPage } from "@/features/calculer/CalculerPage";
+import { ComprendrePage } from "@/features/comprendre/ComprendrePage";
+import { ExamplePage } from "@/features/calculer/example/ExamplePage";
+import { MesPrixPage } from "@/features/mes-prix/MesPrixPage";
+import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
+import { ReglagesPage } from "@/features/reglages/ReglagesPage";
+import type { StorageAdapter } from "@/data/storage";
+import { StoreProvider, useSettings } from "@/data/storeContext";
+import { ThemeProvider, useThemeContext } from "@/shared/theme/themeContext";
 
 /** Cadre commun des pages : colonne de contenu et barre de navigation flottante. */
 function Layout() {

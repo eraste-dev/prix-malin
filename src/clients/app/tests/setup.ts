@@ -2,8 +2,8 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, vi } from "vitest";
-import { STORAGE_KEYS } from "../src/lib/storage";
-import { ONBOARDING_VERSION } from "../src/lib/stores";
+import { STORAGE_KEYS } from "@/data/storage";
+import { ONBOARDING_VERSION } from "@/data/stores/index";
 
 /**
  * Chaque test repart d'une app « déjà lancée une fois » (sans onboarding), sur l'écran Calculer, sans données.

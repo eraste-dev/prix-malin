@@ -1,0 +1,270 @@
+import { persist } from "zustand/middleware";
+import { MAX_LOSS_PCT } from "@prix-malin/domain";
+import { createStore, type StoreApi } from "zustand/vanilla";
+import type { ActivityId } from "@/core/activity";
+import {
+  applyType,
+  calculSchema,
+  MAX_VAT_RATE_PCT,
+  newCalcul,
+  newId,
+  type Calcul,
+  type ChargeLineItem,
+  type CostLineItem,
+  type InputMode,
+  type ResultMode,
+  type MaterialItem,
+  type VariableFeeItem,
+} from "@/core/model";
+import { convertProjection } from "@/core/projection";
+import { jsonStorage, type ReadFlags } from "@/data/persist";
+import { STORAGE_KEYS, type StorageAdapter } from "@/data/storage";
+import { clamp, nowIso, PERSIST_VERSION } from "./common";
+
+/* ------------------------------------------------------------------ brouillon */
+
+export interface CalcState {
+  readonly calcul: Calcul;
+  /** Le prix enregistré dont ce brouillon est la version en cours d'édition (« Mettre à jour »), ou `null`. */
+  readonly linkedPriceId: string | null;
+  /** Le brouillon stocké était abîmé : on est reparti d'un calcul vierge. */
+  readonly integrity: { readonly draftLost: boolean };
+  readonly setType: (type: ActivityId) => void;
+  readonly setNom: (nom: string) => void;
+  readonly setUnite: (unite: string) => void;
+  readonly setCostMode: (mode: InputMode) => void;
+  readonly setCostTotal: (total: number | null) => void;
+  /** Part du coût direct qui se perd, de 0 à 50 % (RG-13). */
+  readonly setPerte: (pct: number) => void;
+  readonly addCostLine: (line?: Partial<Omit<CostLineItem, "id">>) => string;
+  readonly updateCostLine: (id: string, patch: Partial<Omit<CostLineItem, "id">>) => void;
+  readonly removeCostLine: (id: string) => void;
+  readonly setChargesMode: (mode: InputMode) => void;
+  readonly setChargesTotal: (total: number | null) => void;
+  readonly addChargeLine: (line?: Partial<Omit<ChargeLineItem, "id">>) => string;
+  readonly updateChargeLine: (id: string, patch: Partial<Omit<ChargeLineItem, "id">>) => void;
+  readonly removeChargeLine: (id: string) => void;
+  /** Coche ou décoche une charge courante (pastille) ; renvoie l'identifiant de la ligne ajoutée, ou `null`. */
+  readonly toggleChargePreset: (label: string) => string | null;
+  /** D'où viennent les charges : saisies pour ce produit, ou partagées dans « Mon activité » (E10). */
+  readonly setChargesSource: (source: Calcul["chargesFixes"]["source"]) => void;
+  readonly setProjectionMode: (mode: Calcul["projection"]["mode"]) => void;
+  /** Règle un mois (0 à 11) : entier ≥ 0 ; en % jusqu'à 1 000. */
+  readonly setProjectionValue: (month: number, value: number) => void;
+  readonly resetProjection: () => void;
+  readonly addMaterial: (material?: Partial<Omit<MaterialItem, "id">>) => string;
+  readonly updateMaterial: (id: string, patch: Partial<Omit<MaterialItem, "id">>) => void;
+  readonly removeMaterial: (id: string) => void;
+  readonly addVariableFee: (fee?: Partial<Omit<VariableFeeItem, "id">>) => string;
+  readonly updateVariableFee: (id: string, patch: Partial<Omit<VariableFeeItem, "id">>) => void;
+  readonly removeVariableFee: (id: string) => void;
+  readonly dismissRemunerationReminder: () => void;
+  readonly setVolume: (volume: number | null) => void;
+  readonly setMarge: (marge: number) => void;
+  readonly setMargeMode: (mode: Calcul["margeMode"]) => void;
+  readonly setMargeMontant: (montant: number | null) => void;
+  readonly setFrais: (frais: number) => void;
+  readonly setArrondi: (patch: Partial<Calcul["arrondi"]>) => void;
+  readonly setTva: (patch: Partial<Calcul["tva"]>) => void;
+  readonly setConcurrent: (price: number | null) => void;
+  readonly setPrixActuel: (price: number | null) => void;
+  readonly setModeResultat: (mode: ResultMode) => void;
+  readonly reset: () => void;
+  readonly load: (calcul: Calcul, linkedPriceId?: string | null) => void;
+  readonly linkTo: (priceId: string | null) => void;
+  readonly dismissIntegrity: () => void;
+}
+
+interface DraftData {
+  readonly calcul: Calcul;
+  readonly linkedPriceId: string | null;
+}
+
+const sumLines = <T>(lines: readonly T[], value: (line: T) => number): number | null =>
+  lines.length === 0 ? null : Math.round(lines.reduce((sum, line) => sum + value(line), 0));
+
+export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
+  const flags: ReadFlags = { unreadable: false };
+  return createStore<CalcState>()(
+    persist<CalcState, [], [], DraftData>(
+      (set, get) => {
+        const edit = (change: (calcul: Calcul) => Calcul): void => {
+          set((state) => ({ calcul: { ...change(state.calcul), modifieLe: nowIso() } }));
+        };
+
+        return {
+          calcul: newCalcul(),
+          linkedPriceId: null,
+          integrity: { draftLost: false },
+          setType: (type) => edit((c) => applyType(c, type)),
+          setNom: (nom) => edit((c) => ({ ...c, nom: nom.slice(0, 80) })),
+          setUnite: (unite) => edit((c) => ({ ...c, unite: unite.slice(0, 40) })),
+
+          setCostMode: (mode) =>
+            edit((c) => {
+              const { coutDirect } = c;
+              if (coutDirect.mode === mode) return c;
+              if (mode === "detail") {
+                const fromTotal: CostLineItem[] =
+                  coutDirect.lignes.length === 0 && coutDirect.total !== null
+                    ? [{ id: newId(), label: "Total", quantity: 1, unitPrice: coutDirect.total }]
+                    : [...coutDirect.lignes];
+                return { ...c, coutDirect: { ...coutDirect, mode, lignes: fromTotal } };
+              }
+              const total = sumLines(coutDirect.lignes, (line) => line.quantity * line.unitPrice);
+              return { ...c, coutDirect: { ...coutDirect, mode, total: total ?? coutDirect.total } };
+            }),
+          setCostTotal: (total) => edit((c) => ({ ...c, coutDirect: { ...c.coutDirect, total } })),
+          setPerte: (pct) =>
+            edit((c) => ({
+              ...c,
+              coutDirect: { ...c.coutDirect, pertePct: Number.isFinite(pct) ? clamp(pct, 0, MAX_LOSS_PCT) : 0 },
+            })),
+          addCostLine: (line = {}) => {
+            const id = newId();
+            const item: CostLineItem = { id, label: "", quantity: 1, unitPrice: 0, ...line };
+            edit((c) => ({ ...c, coutDirect: { ...c.coutDirect, lignes: [...c.coutDirect.lignes, item] } }));
+            return id;
+          },
+          updateCostLine: (id, patch) =>
+            edit((c) => ({
+              ...c,
+              coutDirect: {
+                ...c.coutDirect,
+                lignes: c.coutDirect.lignes.map((line) => (line.id === id ? { ...line, ...patch } : line)),
+              },
+            })),
+          removeCostLine: (id) =>
+            edit((c) => ({
+              ...c,
+              coutDirect: { ...c.coutDirect, lignes: c.coutDirect.lignes.filter((line) => line.id !== id) },
+            })),
+
+          setChargesMode: (mode) =>
+            edit((c) => {
+              const { chargesFixes } = c;
+              if (chargesFixes.mode === mode) return c;
+              if (mode === "detail") {
+                const fromTotal: ChargeLineItem[] =
+                  chargesFixes.lignes.length === 0 && chargesFixes.total !== null
+                    ? [{ id: newId(), label: "Autres charges", amount: chargesFixes.total }]
+                    : [...chargesFixes.lignes];
+                return { ...c, chargesFixes: { ...chargesFixes, mode, lignes: fromTotal } };
+              }
+              const total = sumLines(chargesFixes.lignes, (line) => line.amount);
+              return { ...c, chargesFixes: { ...chargesFixes, mode, total: total ?? chargesFixes.total } };
+            }),
+          setChargesTotal: (total) => edit((c) => ({ ...c, chargesFixes: { ...c.chargesFixes, total } })),
+          addChargeLine: (line = {}) => {
+            const id = newId();
+            const item: ChargeLineItem = { id, label: "", amount: 0, ...line };
+            edit((c) => ({ ...c, chargesFixes: { ...c.chargesFixes, lignes: [...c.chargesFixes.lignes, item] } }));
+            return id;
+          },
+          updateChargeLine: (id, patch) =>
+            edit((c) => ({
+              ...c,
+              chargesFixes: {
+                ...c.chargesFixes,
+                lignes: c.chargesFixes.lignes.map((line) => (line.id === id ? { ...line, ...patch } : line)),
+              },
+            })),
+          removeChargeLine: (id) =>
+            edit((c) => ({
+              ...c,
+              chargesFixes: { ...c.chargesFixes, lignes: c.chargesFixes.lignes.filter((line) => line.id !== id) },
+            })),
+
+          toggleChargePreset: (label) => {
+            const existing = get().calcul.chargesFixes.lignes.find((line) => line.label === label);
+            if (existing !== undefined) {
+              get().removeChargeLine(existing.id);
+              return null;
+            }
+            return get().addChargeLine({ label, amount: 0 });
+          },
+          setChargesSource: (source) => edit((c) => ({ ...c, chargesFixes: { ...c.chargesFixes, source } })),
+          setProjectionMode: (mode) => edit((c) => ({ ...c, projection: convertProjection(c, mode) })),
+          setProjectionValue: (month, value) =>
+            edit((c) => {
+              if (!Number.isInteger(month) || month < 0 || month >= c.projection.valeurs.length) return c;
+              const cap = c.projection.mode === "pourcent" ? 1000 : 1_000_000_000;
+              const next = Number.isFinite(value) ? clamp(Math.round(value), 0, cap) : 0;
+              return { ...c, projection: { ...c.projection, valeurs: c.projection.valeurs.map((v, i) => (i === month ? next : v)) } };
+            }),
+          resetProjection: () =>
+            edit((c) => ({
+              ...c,
+              projection: { ...c.projection, valeurs: c.projection.valeurs.map(() => (c.projection.mode === "pourcent" ? 100 : (c.volume ?? 0))) },
+            })),
+          addMaterial: (material = {}) => {
+            const item: MaterialItem = { id: newId(), label: "", prix: 0, unite: "", rendement: 1, ...material };
+            edit((c) => ({ ...c, matieres: [...c.matieres, item] }));
+            return item.id;
+          },
+          updateMaterial: (id, patch) =>
+            edit((c) => ({ ...c, matieres: c.matieres.map((material) => (material.id === id ? { ...material, ...patch } : material)) })),
+          removeMaterial: (id) => edit((c) => ({ ...c, matieres: c.matieres.filter((material) => material.id !== id) })),
+          addVariableFee: (fee = {}) => {
+            const item: VariableFeeItem = { id: newId(), label: "", montant: 0, par: "vente", ...fee };
+            edit((c) => ({ ...c, fraisVariables: [...c.fraisVariables, item] }));
+            return item.id;
+          },
+          updateVariableFee: (id, patch) =>
+            edit((c) => ({ ...c, fraisVariables: c.fraisVariables.map((fee) => (fee.id === id ? { ...fee, ...patch } : fee)) })),
+          removeVariableFee: (id) => edit((c) => ({ ...c, fraisVariables: c.fraisVariables.filter((fee) => fee.id !== id) })),
+          dismissRemunerationReminder: () => edit((c) => ({ ...c, remunerationRappelVu: true })),
+
+          setVolume: (volume) =>
+            edit((c) => {
+              const whole = volume === null || !Number.isFinite(volume) ? 0 : Math.floor(volume);
+              return { ...c, volume: whole >= 1 ? whole : null };
+            }),
+          setMarge: (marge) => edit((c) => ({ ...c, marge: Number.isFinite(marge) ? clamp(marge, 0, 70) : c.marge })),
+          setFrais: (frais) => edit((c) => ({ ...c, frais: Number.isFinite(frais) ? clamp(frais, 0, 20) : c.frais })),
+          setArrondi: (patch) =>
+            edit((c) => {
+              const merged = { ...c.arrondi, ...patch };
+              return { ...c, arrondi: { actif: merged.actif, pas: clamp(Math.round(merged.pas), 1, 100_000) } };
+            }),
+          setMargeMode: (margeMode) => edit((c) => ({ ...c, margeMode })),
+          setMargeMontant: (margeMontant) => edit((c) => ({ ...c, margeMontant })),
+          setTva: (patch) =>
+            edit((c) => {
+              const { taux, ...rest } = patch;
+              const next = { ...c.tva, ...rest };
+              return {
+                ...c,
+                tva: taux === undefined ? next : { ...next, taux: Number.isFinite(taux) ? clamp(taux, 0, MAX_VAT_RATE_PCT) : next.taux },
+              };
+            }),
+          setConcurrent: (concurrent) => edit((c) => ({ ...c, concurrent })),
+          setPrixActuel: (prixActuel) => edit((c) => ({ ...c, prixActuel })),
+          setModeResultat: (modeResultat) => edit((c) => ({ ...c, modeResultat })),
+
+          reset: () => set({ calcul: newCalcul(get().calcul.type), linkedPriceId: null }),
+          load: (calcul, linkedPriceId = null) => set({ calcul, linkedPriceId }),
+          linkTo: (linkedPriceId) => set({ linkedPriceId }),
+          dismissIntegrity: () => set({ integrity: { draftLost: false } }),
+        };
+      },
+      {
+        name: STORAGE_KEYS.draft,
+        version: PERSIST_VERSION,
+        storage: jsonStorage<DraftData>(adapter, flags),
+        partialize: (state) => ({ calcul: state.calcul, linkedPriceId: state.linkedPriceId }),
+        migrate: (persisted) => persisted as DraftData,
+        merge: (persisted, current) => {
+          if (persisted === undefined || persisted === null) {
+            return flags.unreadable ? { ...current, integrity: { draftLost: true } } : current;
+          }
+          const stored = persisted as { calcul?: unknown; linkedPriceId?: unknown };
+          const parsed = calculSchema.safeParse(stored.calcul);
+          if (!parsed.success) return { ...current, integrity: { draftLost: true } };
+          const link = typeof stored.linkedPriceId === "string" ? stored.linkedPriceId : null;
+          return { ...current, calcul: parsed.data, linkedPriceId: link };
+        },
+      },
+    ),
+  );
+}
