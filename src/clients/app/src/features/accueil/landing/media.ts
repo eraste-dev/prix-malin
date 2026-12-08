@@ -10,7 +10,7 @@ import type { LandingMedia } from "./MediaSlot";
  * sans son) et affiche WebP. Même méthode pour un nouveau média : WebP qualité ~70, vidéo CRF 31 (H.264) / 40 (VP9).
  * Conseils : WebP ou AVIF pour les photos (≤ 200 Ko), MP4 H.264 muet de moins de 3 Mo pour la vidéo.
  * Le hero est un fond pleine largeur, recadré au centre (`object-cover`) : tournez en 16:9, sujet au centre ou à droite,
- * la moitié gauche calme (le texte s'y pose). « Sur le terrain » est affiché en 4:3.
+ * la moitié gauche calme (le texte s'y pose). « Sur le terrain » est en 4:3 sur mobile et remplit la hauteur de sa colonne en `lg`.
  */
 export const LANDING_MEDIA: {
   readonly hero: LandingMedia | undefined;
@@ -25,7 +25,7 @@ export const LANDING_MEDIA: {
   },
   field: {
     kind: "image",
-    src: "/assets/images/atelier-couture.webp",
-    alt: "Une couturière à sa machine, devant son atelier",
+    src: "/assets/images/marche-vetements.webp",
+    alt: "Trois femmes choisissent des vêtements devant un étal de marché",
   },
 };

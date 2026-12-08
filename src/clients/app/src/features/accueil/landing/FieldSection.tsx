@@ -31,8 +31,8 @@ export function FieldSection() {
       intro="De gros chiffres, un écran qui se lit en plein jour, et trois articles pour comprendre son prix."
       className="lg:grid-cols-2 lg:items-start lg:gap-x-16"
     >
-      <div data-scroll-reveal className="lg:row-span-2 lg:row-start-1">
-        <MediaSlot media={LANDING_MEDIA.field} fallback={<StallArt />} className="aspect-[4/3]" />
+      <div data-scroll-reveal className="lg:row-span-2 lg:row-start-1 lg:self-stretch">
+        <MediaSlot media={LANDING_MEDIA.field} fallback={<StallArt />} className="aspect-[4/3] lg:aspect-auto lg:h-full lg:[&>img]:absolute lg:[&>img]:inset-0" />
       </div>
       <ul className="grid gap-3 lg:col-start-2">
         {FEATURED_ARTICLES.map((article, index) => (
