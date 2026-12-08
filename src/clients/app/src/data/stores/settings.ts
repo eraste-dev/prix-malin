@@ -18,6 +18,9 @@ const settingsSchema = z.object({
   niveau: z.number().int().min(1).max(3).default(1),
   /** Taux de TVA proposé quand on l'active sur un prix (Q-34). Absent des anciens réglages. */
   tvaDefaut: z.number().min(0).max(MAX_VAT_RATE_PCT).default(18),
+  /** Rappel mensuel de revoir ses prix : activé, et dernier mois déjà traité (`AAAA-MM`). */
+  rappel: z.boolean().default(true),
+  moisVu: z.string().max(7).default(""),
 });
 
 type SettingsData = z.infer<typeof settingsSchema>;
@@ -32,10 +35,12 @@ export interface SettingsState extends SettingsData {
   readonly setLastActivity: (activity: ActivityId) => void;
   readonly setNiveau: (niveau: 1 | 2 | 3) => void;
   readonly setTvaDefaut: (taux: number) => void;
+  readonly setRappel: (actif: boolean) => void;
+  readonly markMonth: (mois: string) => void;
   readonly resetAll: () => void;
 }
 
-const DEFAULT_SETTINGS: SettingsData = { onboardingSeen: 0, tipsSeen: [], lastActivity: null, niveau: 1, tvaDefaut: 18 };
+const DEFAULT_SETTINGS: SettingsData = { onboardingSeen: 0, tipsSeen: [], lastActivity: null, niveau: 1, tvaDefaut: 18, rappel: true, moisVu: "" };
 
 export function createSettingsStore(adapter: StorageAdapter): StoreApi<SettingsState> {
   const flags: ReadFlags = { unreadable: false };
@@ -52,6 +57,8 @@ export function createSettingsStore(adapter: StorageAdapter): StoreApi<SettingsS
         setLastActivity: (lastActivity) => set({ lastActivity }),
         setNiveau: (niveau) => set({ niveau: clamp(Math.round(niveau), 1, 3) }),
         setTvaDefaut: (taux) => set((state) => ({ tvaDefaut: Number.isFinite(taux) ? clamp(taux, 0, MAX_VAT_RATE_PCT) : state.tvaDefaut })),
+        setRappel: (rappel) => set({ rappel }),
+        markMonth: (moisVu) => set({ moisVu }),
         resetAll: () => set({ ...DEFAULT_SETTINGS }),
       }),
       {
@@ -64,6 +71,8 @@ export function createSettingsStore(adapter: StorageAdapter): StoreApi<SettingsS
           lastActivity: state.lastActivity,
           niveau: state.niveau,
           tvaDefaut: state.tvaDefaut,
+          rappel: state.rappel,
+          moisVu: state.moisVu,
         }),
         migrate: (persisted) => persisted as SettingsData,
         // Un réglage illisible est traité comme un premier lancement : jamais d'erreur (docs/14).

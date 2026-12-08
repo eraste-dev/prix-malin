@@ -12,7 +12,7 @@ import { AdjustStep } from "@/features/calculer/components/steps/AdjustStep";
 import { NumbersStep } from "@/features/calculer/components/steps/NumbersStep";
 import { ResultStep } from "@/features/calculer/components/steps/ResultStep";
 import { TypeStep } from "@/features/calculer/components/steps/TypeStep";
-import { buildSummary } from "@/features/calculer/lib/share";
+import { buildCard, buildSummary } from "@/features/calculer/lib/share";
 import { computeStepStatuses } from "@/features/calculer/lib/steps";
 import { useActivity } from "@/features/calculer/lib/useActivity";
 import { useEffectiveCalcul } from "@/features/calculer/lib/useEffectiveCalcul";
@@ -47,7 +47,7 @@ export function CalculerPage({ hero = false }: { readonly hero?: boolean }) {
       <ProductBar />
 
       {/* `key` : le détail repart à neuf pour chaque produit, sans texte en cours resté du précédent. */}
-      <div key={calcul.id} className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8">
+      <div key={calcul.id} className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-8">
         <TypeStep status={statuses.type} calcul={calcul} activityId={activity.id} onActivityChange={requestChange} />
         <NumbersStep status={statuses.numbers} calcul={calcul} activity={activity} cost={cost} fixed={fixed} sheet={sheet} />
         <ResultStep
@@ -60,8 +60,8 @@ export function CalculerPage({ hero = false }: { readonly hero?: boolean }) {
           onShare={() => setShareOpen(true)}
         />
         <AdjustStep status={statuses.adjust} unlocked={unlocked} />
+        <SheetSummary sheet={sheet} />
       </div>
-      <SheetSummary sheet={sheet} />
       </Body>
 
       {hero && !isDesktop && result !== null && (
@@ -74,6 +74,7 @@ export function CalculerPage({ hero = false }: { readonly hero?: boolean }) {
           open={shareOpen}
           onOpenChange={setShareOpen}
           summary={buildSummary(effective, result)}
+          card={buildCard(effective, result)}
           title={calcul.nom.trim() === "" ? "Mon prix" : calcul.nom.trim()}
         />
       )}

@@ -1,3 +1,4 @@
+import type { Cash } from "@/core/cash";
 import { persist } from "zustand/middleware";
 import { MAX_LOSS_PCT } from "@prix-malin/domain";
 import { createStore, type StoreApi } from "zustand/vanilla";
@@ -67,6 +68,7 @@ export interface CalcState {
   readonly addSheet: () => void;
   readonly openSheet: (sheetId: string) => void;
   readonly renameSheet: (nom: string) => void;
+  readonly setCaisse: (caisse: Cash) => void;
   readonly removeSheet: (sheetId: string) => RemovedSheet | null;
   readonly restoreSheet: (removed: RemovedSheet) => void;
   /** Ajoute les feuilles dont aucun produit n'existe déjà (import) ; renvoie le nombre ajouté. */
@@ -378,6 +380,7 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
             set({ sheets: [sheet, ...sheets], sheetId: sheet.id, calcul: sheet.produits[0]! });
           },
           openSheet: (id) => set((state) => view(state.sheets, id) ?? state),
+          setCaisse: (caisse) => editSheet((sheet) => ({ ...sheet, caisse })),
           renameSheet: (nom) => editSheet((sheet) => ({ ...sheet, nom: nom.slice(0, 80) })),
           removeSheet: (id) => {
             const { sheets, sheetId, calcul } = get();

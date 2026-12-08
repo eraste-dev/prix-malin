@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cashSchema } from "./cash";
 import { calculSchema, chargeLineSchema, type Calcul, type ChargeLineItem } from "./model";
 
 /** Une feuille de travail : des produits et les charges du mois qu'ils portent ensemble (ADR-0019). */
@@ -9,6 +10,8 @@ export const sheetSchema = z.object({
   /** Part d'un produit fixée à la main, en %, par identifiant de calcul. */
   percents: z.record(z.string(), z.number().min(0).max(100)),
   produits: z.array(calculSchema).min(1).max(200),
+  /** Trésorerie du mois (RG-24). Absent des feuilles plus anciennes. */
+  caisse: cashSchema.optional(),
 });
 
 export type Sheet = z.infer<typeof sheetSchema>;

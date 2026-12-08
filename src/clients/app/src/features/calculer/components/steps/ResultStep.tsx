@@ -43,7 +43,7 @@ export function ResultStep({ status, unlocked, calcul, effective, result, messag
       title={STEP_TITLES.result}
       status={status}
       beat={BEAT.footer}
-      className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-start"
+      className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start"
     >
       {!unlocked ? (
         <LockedHint>{message}</LockedHint>

@@ -1,11 +1,14 @@
-import { formatAmount } from "@/core/amount";
+import { lazy, Suspense } from "react";
 import type { Sheet } from "@/core/sheet";
 import { useSettings, useStores } from "@/data/storeContext";
 import { BilanPanel } from "@/shared/costs/BilanPanel";
 import { analyzeSheet, productInSheet } from "@/shared/costs/sheet";
-import { SheetFigures } from "@/shared/costs/SheetFigures";
 import { allocateShare, pinnedPercent } from "@/shared/costs/shared";
 import { ShareList } from "@/shared/costs/ShareList";
+import { CashPanel } from "./CashPanel";
+import { SheetKpis } from "./SheetKpis";
+
+const SheetCharts = lazy(() => import("./SheetCharts"));
 
 const nameOf = (nom: string): string => (nom.trim() === "" ? "Sans nom" : nom.trim());
 
@@ -35,29 +38,21 @@ export function SheetSummary({ sheet }: { readonly sheet: Sheet }) {
   if (analysis.rows.length === 0) return null;
 
   return (
-    <section aria-label="Analyse de la feuille" className="grid gap-6">
+    <section aria-label="Analyse de la feuille" className="grid min-w-0 gap-4 lg:col-start-1">
       <h2 className="text-xl font-light">Analyse de la feuille</h2>
-      <div className="grid gap-6 rounded-3xl bg-card p-6">
-        <ul className="grid list-none gap-2 p-0">
-          {analysis.rows.map((row) => (
-            <li key={row.id} className="flex flex-wrap justify-between gap-x-4">
-              <span className="min-w-0 break-words">{nameOf(row.nom)}</span>
-              <span className="tabular-nums">
-                {formatAmount(row.price)} F · apporte {formatAmount(Math.round(row.contribution))} F
-              </span>
-            </li>
-          ))}
-        </ul>
-        <SheetFigures figures={analysis} />
-        {analysis.incomplete > 0 && (
-          <p className="text-muted-foreground">
-            {analysis.incomplete === 1 ? "1 produit à compléter, non compté." : `${analysis.incomplete} produits à compléter, non comptés.`}
-          </p>
-        )}
-      </div>
+      <SheetKpis analysis={analysis} />
+      <Suspense fallback={<div className="h-72 rounded-3xl bg-card" />}>
+        <SheetCharts analysis={analysis} />
+      </Suspense>
+      {analysis.incomplete > 0 && (
+        <p className="text-muted-foreground">
+          {analysis.incomplete === 1 ? "1 produit à compléter, non compté." : `${analysis.incomplete} produits à compléter, non comptés.`}
+        </p>
+      )}
       {sheet.produits.length > 1 && analysis.charges > 0 && (
         <ShareList shares={sharesOf(sheet, analysis.charges)} onPercentChange={stores.calc.getState().setPercent} />
       )}
+      {niveau >= 3 && <CashPanel sheet={sheet} profit={analysis.profit} />}
       {niveau >= 3 && (
         <BilanPanel products={sheet.produits.map((p) => ({ id: p.id, nom: p.nom, calcul: productInSheet(sheet, p) }))} />
       )}

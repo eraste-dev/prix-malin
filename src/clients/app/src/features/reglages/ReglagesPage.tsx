@@ -1,7 +1,9 @@
-import { BookOpen, Compass, Download, Lock, RotateCcw, Upload } from "lucide-react";
+import { BookOpen, Compass, Download, Keyboard, Lock, RotateCcw, Upload } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { OPEN_SHORTCUTS } from "@/app/shortcutList";
+import { Switch } from "@/components/ui/switch";
 import { DecimalField } from "@/shared/form/DecimalField";
 import { PageHeader } from "@/shared/layout/PageHeader";
 import { PillChoice } from "@/shared/form/PillChoice";
@@ -43,6 +45,7 @@ export function ReglagesPage() {
   const sheets = useCalc((state) => state.sheets).filter(isStarted);
   const niveau = useSettings((state) => state.niveau);
   const tvaDefaut = useSettings((state) => state.tvaDefaut);
+  const rappel = useSettings((state) => state.rappel);
   const [aboutOpen, setAboutOpen] = useState(false);
   const ref = useScene<HTMLDivElement>((_root, part, timeline) => {
     timeline.from(part("group"), {
@@ -136,7 +139,20 @@ export function ReglagesPage() {
               label="Réinitialiser les aides"
               detail="Revoir les conseils déjà fermés"
             />
+            <SettingsButton
+              onClick={() => window.dispatchEvent(new Event(OPEN_SHORTCUTS))}
+              icon={Keyboard}
+              label="Raccourcis clavier"
+              detail="Alt + A depuis n'importe quel écran"
+            />
           </SettingsGroup>
+        </Block>
+
+        <Block title="Rappel mensuel">
+          <label className="flex items-center justify-between gap-4 rounded-3xl bg-card p-5">
+            <span>Me proposer de revoir mes prix à chaque nouveau mois, à l'ouverture de l'application</span>
+            <Switch checked={rappel} onCheckedChange={(actif) => stores.settings.getState().setRappel(actif)} />
+          </label>
         </Block>
 
         <Block title="Sauvegarde">

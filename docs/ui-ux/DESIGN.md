@@ -330,6 +330,12 @@ Chaque composant vient de shadcn/ui (`src/clients/app/src/components/ui/`) et se
 
 | Date | Changement | Raison |
 |---|---|---|
+| 2026-12-08 | Feuille « Partager » : fiche prix (toujours claire) exportable en image ou PDF, coûts et marge masqués par défaut | EXG-46 ; une fiche peut arriver chez un client |
+| 2026-12-08 | Raccourcis clavier (Alt) et leur aide en feuille basse, aussi depuis Préférences | EXG-66 |
+| 2026-12-08 | « Argent en caisse » sous l'analyse (niveau 3) et rappel mensuel en carte sur Accueil et Mes feuilles, désactivable | RG-24 et rappel mensuel |
+| 2026-12-08 | Analyse de la feuille limitée à la colonne de saisie (chiffres clés sur deux colonnes, graphiques empilés) ; le prix reste visible à droite | Demandé par le propriétaire |
+| 2026-12-08 | Analyse de la feuille : quatre chiffres clés (bénéfice ou perte en grand, chiffre d'affaires, marge nette, seuil) puis des barres horizontales « Où part l'argent » et « Ce que chaque produit rapporte » (shadcn `chart`, ADR-0020) ; valeurs écrites au bout des barres, sans animation | La liste de chiffres ne disait rien d'un coup d'œil |
+| 2026-12-08 | Barre de produits : « Ajouter un produit » reste calé au bord droit, même avec peu de produits | La place du bouton ne doit pas changer avec le nombre d'onglets |
 | 2026-12-08 | Barre de produits : défilement avec le `ScrollArea` de shadcn ; la barre n'apparaît qu'au survol et s'efface 600 ms après le départ du curseur | La barre native, toujours visible, alourdissait la bande des produits |
 | 2026-12-08 | Barre de produits : « Ajouter un produit » reste fixe à droite des onglets, seuls les onglets défilent ; l'onglet ouvert est ramené à l'écran ; sur mobile, le bouton se réduit au « + » | Avec beaucoup de produits, le bouton d'ajout défilait hors de vue |
 | 2026-12-08 | Calculer : **le titre du bandeau est le nom de la feuille**, éditable sur place (aussi dans l'onglet), sans mention d'enregistrement. Barre de produits en onglets numérotés dans une carte ; « Ajouter un produit » ajoute toujours et place le curseur sur le nom. | Demandé par le propriétaire. |

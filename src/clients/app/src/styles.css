@@ -224,3 +224,11 @@ a[href],
 [role="menuitem"]:not([data-disabled]) {
   cursor: pointer;
 }
+
+/* La fiche prix exportée reste claire, même en thème sombre. */
+.fiche {
+  --card: #ffffff;
+  --card-foreground: #241915;
+  --muted-foreground: #5b5958;
+  --border: #dcdce0;
+}

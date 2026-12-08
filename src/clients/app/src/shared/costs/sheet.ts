@@ -34,6 +34,8 @@ export interface SheetAnalysis {
   readonly charges: number;
   /** Résultat du mois : apport moins charges (RG-29). */
   readonly profit: number;
+  /** Chiffre d'affaires qui couvre les charges, au même mélange de produits ; `null` sans charges ou sans apport (RG-29). */
+  readonly breakEven: number | null;
   /** Produits sans prix ou sans ventes : non comptés. */
   readonly incomplete: number;
 }
@@ -59,5 +61,6 @@ export function analyzeSheet(sheet: Sheet): SheetAnalysis {
   const revenue = rows.reduce((sum, row) => sum + row.revenue, 0);
   const contribution = rows.reduce((sum, row) => sum + row.contribution, 0);
   const charges = sheetChargesOf(sheet);
-  return { rows, revenue, contribution, charges, profit: contribution - charges, incomplete: sheet.produits.length - rows.length };
+  const breakEven = charges > 0 && contribution > 0 ? Math.ceil((charges * revenue) / contribution) : null;
+  return { rows, revenue, contribution, charges, profit: contribution - charges, breakEven, incomplete: sheet.produits.length - rows.length };
 }

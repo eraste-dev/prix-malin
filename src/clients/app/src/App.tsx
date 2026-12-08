@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import { AppNav } from "@/app/AppNav";
 import { SiteFooter } from "@/app/footer/SiteFooter";
 import { IntegrityBanners } from "@/app/IntegrityBanners";
+import { MonthlyReminder } from "@/app/MonthlyReminder";
+import { Shortcuts } from "@/app/Shortcuts";
 import { RouteEffects } from "@/app/RouteEffects";
 import { PwaStatus } from "@/app/PwaStatus";
 import { AppErrorBoundary } from "@/app/AppErrorBoundary";
@@ -56,15 +58,20 @@ function Layout() {
           // Pleine largeur : le hero déborde du conteneur ; les avertissements gardent le conteneur du site.
           <Container className="pt-6 empty:hidden lg:pt-24">
             <IntegrityBanners />
+            <MonthlyReminder />
           </Container>
         ) : (
-          <IntegrityBanners />
+          <>
+            <IntegrityBanners />
+            <MonthlyReminder />
+          </>
         )}
         <Outlet />
       </main>
       {hasFooter && <SiteFooter continuesLanding={isHome} />}
       <AppNav />
       <RouteEffects />
+      <Shortcuts />
       <PwaStatus />
       {/* Messages d'état discrets (« Annuler »), 16 px comme le reste (NFR-07). */}
       <Toaster position="top-center" theme={effective} toastOptions={{ style: { fontSize: "1rem" } }} />

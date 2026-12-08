@@ -100,7 +100,9 @@ Vecteur V-22 : prévu 100 ventes, 500 F, coût 300 F, charges 10 000 F, frais 0 
 
 Un bilan = un prix enregistré + un mois (`AAAA-MM`) + le réel saisi. Le prévu est figé à la saisie (ADR-0016). Un prix sans ventes prévues ne peut pas avoir de bilan. Un seul bilan par prix et par mois (le nouveau remplace l'ancien). Visible au niveau 3.
 
-**RG-29 — Analyse d'une feuille** *(ADR-0019)*. Pour les produits de la feuille qui ont un résultat et des ventes : chiffre d'affaires `= Σ prix HT × ventes` ; apport `= Σ (prix HT − frais de paiement − coût direct) × ventes` (RG-20) ; résultat du mois `= apport − charges de la feuille`. Les produits incomplets sont comptés à part, jamais devinés. *Vecteur : le bissap seul (450 F, 2 000 ventes, charges 220 000 F) → chiffre d'affaires 900 000 F, apport 471 000 F, résultat 251 000 F.*
+**RG-24 — Argent en caisse** *(à valider par la comptable ⚖)*. Variation de caisse du mois `≈ résultat − hausse des créances − hausse du stock + amortissement`, arrondie au franc. Les hausses se calculent `fin − début` (négatives si elles baissent) ; un couple incomplet compte pour zéro. C'est une estimation, présentée comme telle. *Vecteur : résultat 200 000 F, créances 0 → 150 000, stock 40 000 → 30 000, amortissement 5 000 → 65 000 F.*
+
+**RG-29 — Analyse d'une feuille** *(ADR-0019)*. Pour les produits de la feuille qui ont un résultat et des ventes : chiffre d'affaires `= Σ prix HT × ventes` ; apport `= Σ (prix HT − frais de paiement − coût direct) × ventes` (RG-20) ; résultat du mois `= apport − charges de la feuille`. Les produits incomplets sont comptés à part, jamais devinés. Seuil de la feuille `= ⌈charges × chiffre d'affaires ÷ apport⌉` (au même mélange de produits) ; sans charges ou si l'apport est nul ou négatif, pas de seuil. Marge nette `= résultat ÷ chiffre d'affaires`. *Vecteur : le bissap seul (450 F, 2 000 ventes, charges 220 000 F) → chiffre d'affaires 900 000 F, apport 471 000 F, résultat 251 000 F, seuil 420 383 F.*
 
 ## 3. Vecteurs de test (référence TDD)
 

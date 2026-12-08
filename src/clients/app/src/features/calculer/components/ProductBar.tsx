@@ -97,7 +97,7 @@ export function ProductBar() {
       <button
         type="button"
         onClick={add}
-        className={cn("m-1 flex min-h-14 shrink-0 cursor-pointer items-center gap-3 rounded-2xl px-2 py-1 font-semibold text-primary transition-colors hover:bg-primary/10 sm:pr-5", FOCUS_RING)}
+        className={cn("m-1 ml-auto flex min-h-14 shrink-0 cursor-pointer items-center gap-3 rounded-2xl px-2 py-1 font-semibold text-primary transition-colors hover:bg-primary/10 sm:pr-5", FOCUS_RING)}
       >
         <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
           <Plus className="size-5" />
