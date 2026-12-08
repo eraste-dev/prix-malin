@@ -123,6 +123,15 @@ export const SHOWCASE = {
   ringSeconds: 70,
 } as const;
 
+/**
+ * Entrée au défilement de l'accueil (DESIGN.md « Accueil »), durées en s : un élément entre une fois quand son haut
+ * atteint 85 % de l'écran ; ceux qui y arrivent ensemble se suivent.
+ */
+export const SCROLL_REVEAL = { startAt: "top 85%", risePx: 40, duration: 0.6, stagger: 0.1 } as const;
+
+/** Fond quadrillé de la FAQ, en secondes : chaque carreau s'allume puis s'éteint, décalé des autres. */
+export const GRID_BACKDROP = { fadeSeconds: 2.4, stagger: 0.7, pauseSeconds: 1.5 } as const;
+
 /** Carrousel de conseils de l'accueil : un conseil toutes les 7 s, glissement de 32 px (durées en s). */
 export const TIP = { intervalMs: 7000, slidePx: 32, duration: 0.4 } as const;
 

@@ -5,10 +5,10 @@ import { LandingSection } from "./LandingSection";
 
 /** Part de chaque poste dans le prix du bissap de l'exemple (docs/03) : la marge est la part qu'on garde. */
 const PRICE_SHARES = [
-  { label: "Coût direct", className: "flex-[46.7] bg-hero-foreground/70" },
-  { label: "Charges", className: "flex-[24.4] bg-hero-foreground/40" },
-  { label: "Frais", className: "flex-[1] bg-hero-foreground/25" },
-  { label: "Marge", className: "flex-[27.9] bg-primary" },
+  { label: "Coût direct", grow: "flex-[46.7]", color: "bg-hero-foreground/70" },
+  { label: "Charges", grow: "flex-[24.4]", color: "bg-hero-foreground/40" },
+  { label: "Frais", grow: "flex-[1]", color: "bg-hero-foreground/25" },
+  { label: "Marge", grow: "flex-[27.9]", color: "bg-primary" },
 ] as const;
 
 /** Les visuels sont des décors dessinés : masqués aux lecteurs d'écran, le texte du bloc dit déjà tout. */
@@ -20,13 +20,13 @@ function MarginVisual() {
       </p>
       <div className="flex h-4 gap-1 overflow-hidden rounded-full">
         {PRICE_SHARES.map((share) => (
-          <span key={share.label} className={cn("h-full rounded-full", share.className)} />
+          <span key={share.label} className={cn("h-full rounded-full", share.grow, share.color)} />
         ))}
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-base text-hero-foreground/75">
         {PRICE_SHARES.map((share) => (
           <li key={share.label} className="flex items-center gap-2">
-            <span className={cn("size-3 rounded-full", share.className.replace(/flex-[[d.]+] ?/, ""))} />
+            <span className={cn("size-3 rounded-full", share.color)} />
             {share.label}
           </li>
         ))}
@@ -154,6 +154,7 @@ export function Benefits() {
         {BENEFITS.map(({ title, text, visual, to, className }) => (
           <li
             key={title}
+            data-scroll-reveal
             className={cn(
               "relative grid content-between gap-8 rounded-3xl p-8 motion-safe:transition-transform motion-safe:duration-300",
               to !== undefined && "motion-safe:hover:-translate-y-1",

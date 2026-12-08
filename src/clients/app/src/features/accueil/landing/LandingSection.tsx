@@ -14,7 +14,7 @@ export function LandingSection({ title, intro, children, className }: LandingSec
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className={cn("grid gap-8 lg:gap-12", className)}>
-      <div className="grid max-w-2xl gap-3">
+      <div data-scroll-reveal className="grid max-w-2xl gap-3">
         <h2 id={headingId} className="text-3xl leading-tight font-light lg:text-4xl">
           {title}
         </h2>

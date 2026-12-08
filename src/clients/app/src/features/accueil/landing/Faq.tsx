@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { Minus, Plus } from "lucide-react";
+import { useId, useState } from "react";
+import { Link } from "react-router";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { DisclosureChevron } from "@/shared/layout/Disclosure";
-import { LandingSection } from "./LandingSection";
+import { Expand } from "@/shared/layout/Disclosure";
+import { GridBackdrop } from "./GridBackdrop";
 
 const QUESTIONS = [
   {
@@ -25,30 +27,74 @@ const QUESTIONS = [
   },
 ] as const;
 
-function FaqItem({ question, answer }: { readonly question: string; readonly answer: string }) {
-  const [open, setOpen] = useState(false);
+interface FaqItemProps {
+  readonly question: string;
+  readonly answer: string;
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+}
+
+function FaqItem({ question, answer, open, onOpenChange }: FaqItemProps) {
+  const Icon = open ? Minus : Plus;
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="rounded-3xl bg-card">
-      <CollapsibleTrigger className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-3xl px-6 py-3 text-left text-lg font-semibold outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring">
-        {question}
-        <DisclosureChevron open={open} />
-      </CollapsibleTrigger>
+    <Collapsible data-scroll-reveal open={open} onOpenChange={onOpenChange} className="rounded-2xl bg-card">
+      <h3>
+        <CollapsibleTrigger className="group/faq flex min-h-20 w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-6 py-5 text-left text-lg font-medium outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring lg:px-8">
+          {question}
+          <span
+            aria-hidden="true"
+            className="grid size-8 shrink-0 place-items-center rounded-full border border-foreground transition-colors group-hover/faq:bg-foreground group-hover/faq:text-background"
+          >
+            <Icon className="size-4" />
+          </span>
+        </CollapsibleTrigger>
+      </h3>
       <CollapsibleContent>
-        <p className="px-6 pb-6 text-muted-foreground">{answer}</p>
+        <Expand>
+          <p className="max-w-prose px-6 pb-6 text-muted-foreground lg:px-8 lg:pr-20">{answer}</p>
+        </Expand>
       </CollapsibleContent>
     </Collapsible>
   );
 }
 
-/** Quatre questions, réponses courtes et factuelles. */
+/**
+ * Quatre questions, réponses courtes et factuelles, une seule ouverte à la fois. À gauche le titre et, au pied de la
+ * colonne, le renvoi vers les guides (sur mobile : titre, questions, renvoi).
+ */
 export function Faq() {
+  const headingId = useId();
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
-    <LandingSection title="Questions fréquentes" className="lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-x-16">
-      <div className="grid gap-3">
-        {QUESTIONS.map((item) => (
-          <FaqItem key={item.question} {...item} />
+    <section
+      aria-labelledby={headingId}
+      className="relative isolate grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16"
+    >
+      <GridBackdrop className="absolute -top-12 -left-4 -z-10 h-96 w-full lg:-left-12 lg:h-[calc(100%+6rem)] lg:w-1/2" />
+      <h2 data-scroll-reveal id={headingId} className="text-4xl leading-[1.1] font-light text-balance lg:text-5xl">
+        Questions fréquentes
+      </h2>
+      <div className="grid content-start gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        {QUESTIONS.map((item, index) => (
+          <FaqItem
+            key={item.question}
+            {...item}
+            open={openIndex === index}
+            onOpenChange={(open) => setOpenIndex(open ? index : null)}
+          />
         ))}
       </div>
-    </LandingSection>
+      <div data-scroll-reveal className="grid content-start justify-items-start gap-4 lg:col-start-1 lg:self-end">
+        <p className="max-w-sm text-muted-foreground">
+          Marge, coût de revient, seuil : les guides expliquent chaque mot avec un exemple chiffré.
+        </p>
+        <Link
+          to="/comprendre"
+          className="inline-flex h-12 items-center rounded-full bg-foreground px-6 text-base font-medium text-background outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring"
+        >
+          Lire les guides
+        </Link>
+      </div>
+    </section>
   );
 }

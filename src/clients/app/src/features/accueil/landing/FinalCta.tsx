@@ -22,7 +22,7 @@ export function FinalCta({ onStart }: FinalCtaProps) {
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-primary/10" />
       <ParallaxBackdrop trigger={ref} />
       <Container className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <div className="grid justify-items-start gap-8">
+        <div data-scroll-reveal className="grid justify-items-start gap-8">
           <div className="grid gap-4">
             <h2 id={headingId} className="text-4xl leading-[1.08] font-light text-balance lg:text-6xl">
               Prêt à fixer votre prix ?
@@ -41,7 +41,9 @@ export function FinalCta({ onStart }: FinalCtaProps) {
             </Link>
           </div>
         </div>
-        <InstallCard stacked />
+        <div data-scroll-reveal className="empty:hidden">
+          <InstallCard stacked />
+        </div>
       </Container>
     </section>
   );

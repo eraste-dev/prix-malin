@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import { findActivity } from "@/core/activity";
 import { chargesTotalOf, directTotalOf } from "@/core/model";
@@ -18,7 +18,7 @@ import { LandingSection } from "@/features/accueil/landing/LandingSection";
 import { ResultPreview } from "@/features/accueil/landing/ResultPreview";
 import { tipsFrom } from "@/shared/content/comprendre";
 import { Container } from "@/shared/layout/Container";
-import { Reveal } from "@/shared/layout/Reveal";
+import { useScrollReveal } from "@/shared/lib/useScrollReveal";
 
 const LAST_PRICES_COUNT = 3;
 
@@ -37,6 +37,9 @@ export function AccueilPage() {
   const filled = [directTotalOf(calcul), chargesTotalOf(calcul), calcul.volume].filter((value) => value !== null).length;
   const started = filled > 0 || calcul.nom.trim() !== "";
 
+  const pageRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(pageRef);
+
   function startNew(testOwnPrice: boolean): void {
     const draft = stores.calc.getState();
     draft.reset();
@@ -49,7 +52,7 @@ export function AccueilPage() {
   }
 
   return (
-    <>
+    <div ref={pageRef}>
       <Hero
         lastPrice={latest[0]?.prixConseille ?? null}
         onStart={startNew}
@@ -67,7 +70,9 @@ export function AccueilPage() {
       <Container className="grid grid-cols-[minmax(0,1fr)] gap-16 py-16 lg:gap-24 lg:py-24">
         {latest.length > 0 && (
           <LandingSection title="Mes derniers prix">
-            <PriceCarousel prices={latest} onOpen={openPrice} />
+            <div data-scroll-reveal className="min-w-0">
+              <PriceCarousel prices={latest} onOpen={openPrice} />
+            </div>
           </LandingSection>
         )}
 
@@ -76,13 +81,13 @@ export function AccueilPage() {
         <Benefits />
         <FieldSection />
 
-        <Reveal as="section" aria-label="Le conseil du moment" beat={4} className="rounded-3xl bg-card p-8">
+        <section data-scroll-reveal aria-label="Le conseil du moment" className="rounded-3xl bg-primary/10 p-6 lg:p-12">
           <TipCarousel tips={tips} />
-        </Reveal>
+        </section>
 
         <Faq />
       </Container>
       <FinalCta onStart={() => startNew(false)} />
-    </>
+    </div>
   );
 }

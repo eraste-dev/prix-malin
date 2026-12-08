@@ -31,10 +31,12 @@ export function FieldSection() {
       intro="De gros chiffres, un écran qui se lit en plein jour, et trois articles pour comprendre son prix."
       className="lg:grid-cols-2 lg:items-start lg:gap-x-16"
     >
-      <MediaSlot media={LANDING_MEDIA.field} fallback={<StallArt />} className="aspect-[4/3] lg:row-span-2 lg:row-start-1" />
+      <div data-scroll-reveal className="lg:row-span-2 lg:row-start-1">
+        <MediaSlot media={LANDING_MEDIA.field} fallback={<StallArt />} className="aspect-[4/3]" />
+      </div>
       <ul className="grid gap-3 lg:col-start-2">
         {FEATURED_ARTICLES.map((article, index) => (
-          <li key={article.slug}>
+          <li key={article.slug} data-scroll-reveal>
             <Link
               to={`/comprendre/${article.slug}`}
               className="group/article flex min-h-12 items-center gap-5 rounded-3xl bg-card p-6 outline-offset-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:translate-x-1 focus-visible:outline-3 focus-visible:outline-ring"

@@ -170,6 +170,7 @@ function LiveExample({ onPhase }: { readonly onPhase: (phase: AvatarPhase) => vo
   return (
     <div
       ref={rootRef}
+      data-scroll-reveal
       role="group"
       aria-label="Exemples de prix"
       className="grid gap-4 lg:col-start-2 lg:row-span-3 lg:row-start-1"
@@ -240,7 +241,7 @@ export function ResultPreview() {
       className="lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr_auto] lg:gap-x-16"
     >
       <LiveExample onPhase={setPhase} />
-      <div className="grid place-items-center lg:col-start-1 lg:row-start-2 lg:place-items-start">
+      <div data-scroll-reveal className="grid place-items-center lg:col-start-1 lg:row-start-2 lg:place-items-start">
         <Avatar phase={phase} />
       </div>
       <Link

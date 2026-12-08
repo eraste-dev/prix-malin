@@ -101,18 +101,19 @@ describe("sections", () => {
 });
 
 describe("questions fréquentes", () => {
-  it("replie les réponses, et les déplie au clic", async () => {
+  it("ouvre la première réponse, et une seule à la fois", async () => {
     const user = userEvent.setup();
     render(<App />);
     const faq = section(/questions fréquentes/i);
-    const question = within(faq).getByRole("button", { name: /sans internet/i });
+    const question = within(faq).getByRole("button", { name: /envoyés quelque part/i });
     expect(question).toHaveAttribute("aria-expanded", "false");
-    expect(within(faq).queryByText(/les calculs se font sur votre téléphone/i)).not.toBeInTheDocument();
+    expect(within(faq).queryByText(/restent sur votre téléphone/i)).not.toBeInTheDocument();
 
     await user.click(question);
 
     expect(question).toHaveAttribute("aria-expanded", "true");
-    expect(within(faq).getByText(/les calculs se font sur votre téléphone/i)).toBeVisible();
+    expect(within(faq).getByText(/restent sur votre téléphone/i)).toBeVisible();
+    expect(within(faq).queryByText(/les calculs se font/i)).not.toBeInTheDocument();
   });
 });
 

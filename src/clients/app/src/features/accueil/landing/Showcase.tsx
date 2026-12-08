@@ -173,7 +173,7 @@ export function Showcase() {
   return (
     <section ref={ref} aria-labelledby={headingId} className="bg-hero py-16 text-hero-foreground lg:py-24">
       <Container className="grid gap-12 lg:gap-16">
-        <h2 id={headingId} className="max-w-3xl text-4xl leading-[1.08] font-light text-balance lg:text-6xl">
+        <h2 data-scroll-reveal id={headingId} className="max-w-3xl text-4xl leading-[1.08] font-light text-balance lg:text-6xl">
           Pensé pour le marché.
           <br />
           Prêt même sans réseau.

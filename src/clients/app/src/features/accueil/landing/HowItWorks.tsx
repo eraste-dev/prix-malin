@@ -97,7 +97,7 @@ export function HowItWorks() {
     <LandingSection title="Comment ça marche" intro="Trois étapes, moins d'une minute.">
       <ol className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         {STEPS.map((step, index) => (
-          <li key={step.title} className="grid content-start gap-6 rounded-3xl bg-card p-5 pb-8">
+          <li key={step.title} data-scroll-reveal className="grid content-start gap-6 rounded-3xl bg-card p-5 pb-8">
             {step.preview}
             <div className="grid gap-3 px-3">
               <span className="flex items-center gap-3 text-base font-semibold text-primary tabular-nums">
@@ -114,6 +114,7 @@ export function HowItWorks() {
       </ol>
       <Link
         to="/exemple"
+        data-scroll-reveal
         className="inline-flex h-12 w-fit items-center rounded-full bg-foreground px-6 text-base font-medium text-background outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring"
       >
         Voir l'exemple guidé
