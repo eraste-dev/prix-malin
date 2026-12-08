@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 
 interface TextFieldProps {
   readonly id: string;
+  /** Identifiant d'une `datalist` de propositions. */
+  readonly list?: string;
   readonly label: string;
   readonly value: string;
   readonly onChange: (value: string) => void;
@@ -27,6 +29,7 @@ export function TextField({
   labelHidden = false,
   autoFocus = false,
   className,
+  list,
 }: TextFieldProps) {
   return (
     <div className="grid gap-2">
@@ -38,6 +41,7 @@ export function TextField({
         name={id}
         type="text"
         autoComplete="off"
+        list={list}
         autoFocus={autoFocus}
         maxLength={maxLength}
         placeholder={placeholder}

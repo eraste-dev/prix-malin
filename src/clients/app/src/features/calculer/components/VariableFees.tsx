@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/core/amount";
 import type { VariableFeeItem } from "@/core/model";
+import { LINES_ACTIONS, LinesTable } from "@/shared/form/LinesTable";
 import { AmountField } from "@/shared/form/AmountField";
 import { DisclosureToggle, Expand } from "@/shared/layout/Disclosure";
 import { Segmented } from "@/shared/form/Segmented";
@@ -41,56 +42,35 @@ export function VariableFees({ fees, perSale, focusId, onAdd, onUpdate, onRemove
             Transport, commission, gaz… : ce qui dépend du nombre de ventes sans être dans vos achats. Par mois, le
             montant est réparti sur vos ventes.
           </p>
-          <ul className="grid list-none gap-0 divide-y divide-border rounded-2xl border border-border p-0 empty:border-0">
-            {fees.map((fee, index) => {
+          <LinesTable
+            label="Frais par vente"
+            tip="« Par mois » : le montant est partagé entre vos ventes du mois."
+            columns={["Frais", "Montant", "Périodicité"]}
+            rows={fees.map((fee, index) => {
               const rank = index + 1;
-              return (
-                <li key={fee.id} className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4">
-                  <div className="flex items-start gap-2">
-                    <div className="min-w-0 flex-1">
-                      <TextField
-                        id={`fee-label-${fee.id}`}
-                        label={`Nom du frais ${rank}`}
-                        labelHidden
-                        placeholder="ex. Transport"
-                        autoFocus={focusId === fee.id}
-                        value={fee.label}
-                        onChange={(label) => onUpdate(fee.id, { label })}
-                      />
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Supprimer le frais ${rank}`}
-                      onClick={() => onRemove(fee.id)}
-                      className="size-12 shrink-0 rounded-xl"
-                    >
-                      <Trash2 className="size-5" aria-hidden="true" />
-                    </Button>
-                  </div>
-                  <AmountField
-                    id={`fee-amount-${fee.id}`}
-                    label={`Montant du frais ${rank}`}
-                    labelHidden
-                    unit="FCFA"
-                    value={fee.montant === 0 ? null : fee.montant}
-                    onChange={(montant) => onUpdate(fee.id, { montant: montant ?? 0 })}
-                  />
-                  <Segmented
-                    label={`Périodicité du frais ${rank}`}
-                    value={fee.par}
-                    options={PERIODS}
-                    onChange={(par) => onUpdate(fee.id, { par })}
-                  />
-                </li>
-              );
+              return {
+                key: fee.id,
+          name: fee.label || `le frais ${rank}`,
+          onRemove: () => onRemove(fee.id),
+                cells: [
+                  <TextField id={`fee-label-${fee.id}`} label={`Nom du frais ${rank}`} labelHidden placeholder="ex. Transport" autoFocus={focusId === fee.id} value={fee.label} onChange={(label) => onUpdate(fee.id, { label })} className="h-11 rounded-lg text-base md:text-base" />,
+                  <AmountField id={`fee-amount-${fee.id}`} label={`Montant du frais ${rank}`} labelHidden unit="F" placeholder="0" value={fee.montant === 0 ? null : fee.montant} onChange={(montant) => onUpdate(fee.id, { montant: montant ?? 0 })} className="h-11 min-w-24 rounded-lg pr-8 text-base md:text-base" />,
+                  <Segmented label={`Périodicité du frais ${rank}`} value={fee.par} options={PERIODS} onChange={(par) => onUpdate(fee.id, { par })} />,
+                ],
+                action: (
+                  <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer le frais ${rank}`} onClick={() => onRemove(fee.id)} className="size-11 rounded-xl">
+                <Trash2 className="size-5" aria-hidden="true" />
+              </Button>
+                ),
+              };
             })}
-          </ul>
-          <Button type="button" variant="outline" onClick={onAdd} className="h-11 w-fit rounded-full px-4 text-base">
-            <Plus className="size-4" aria-hidden="true" />
-            Ajouter un frais
-          </Button>
+          />
+          <div className={LINES_ACTIONS}>
+            <Button type="button" variant="ghost" onClick={onAdd} className="h-11 w-fit rounded-md px-2 text-base font-normal text-muted-foreground hover:text-foreground">
+              <Plus className="size-4" aria-hidden="true" />
+              Ajouter un frais
+            </Button>
+          </div>
           {fees.length > 0 && (
             <p className="flex justify-between gap-4 font-semibold">
               <span>Frais par vente</span>

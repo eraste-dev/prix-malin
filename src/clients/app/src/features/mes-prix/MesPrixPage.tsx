@@ -32,14 +32,14 @@ export function MesPrixPage() {
   }
 
   function startNew(): void {
-    stores.calc.getState().reset();
+    stores.calc.getState().add();
     void navigate("/calculer");
   }
 
   function remove(price: SavedPrice): void {
     const removed = stores.prices.getState().remove(price.id);
     if (removed === null) return;
-    if (stores.calc.getState().linkedPriceId === price.id) stores.calc.getState().linkTo(null);
+    stores.calc.getState().unlink(price.id);
     toast("Prix supprimé", {
       duration: UNDO_DELAY_MS,
       action: { label: "Annuler", onClick: () => stores.prices.getState().restore(removed) },

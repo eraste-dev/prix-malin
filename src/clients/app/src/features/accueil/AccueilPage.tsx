@@ -42,7 +42,7 @@ export function AccueilPage() {
 
   function startNew(testOwnPrice: boolean): void {
     const draft = stores.calc.getState();
-    draft.reset();
+    draft.add();
     if (testOwnPrice) draft.setModeResultat("monPrix");
     void navigate("/calculer");
   }

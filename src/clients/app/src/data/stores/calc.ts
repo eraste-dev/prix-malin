@@ -23,7 +23,35 @@ import { clamp, nowIso, PERSIST_VERSION } from "./common";
 
 /* ------------------------------------------------------------------ brouillon */
 
+/** Un produit en cours de saisie : son calcul et, le cas échéant, le prix enregistré dont il vient. */
+export interface Draft {
+  readonly calcul: Calcul;
+  readonly linkedPriceId: string | null;
+}
+
+export interface RemovedDraft {
+  readonly draft: Draft;
+  readonly index: number;
+}
+
+/** Rien n'a été saisi : ce produit peut être réutilisé au lieu d'en ouvrir un autre. */
+const isBlank = ({ calcul: c, linkedPriceId }: Draft): boolean =>
+  linkedPriceId === null &&
+  c.nom.trim() === "" &&
+  [c.coutDirect.total, c.chargesFixes.total, c.volume, c.concurrent, c.prixActuel].every((value) => value === null) &&
+  [c.coutDirect.lignes, c.chargesFixes.lignes, c.matieres, c.fraisVariables].every((lines) => lines.length === 0);
+
 export interface CalcState {
+  /** Tous les produits en cours, dans l'ordre d'ouverture ; celui affiché est aussi dans `calcul`. */
+  readonly drafts: readonly Draft[];
+  /** Ouvre un produit vierge (ou réutilise celui affiché s'il l'est encore). */
+  readonly add: () => void;
+  readonly select: (calculId: string) => void;
+  /** Retire un produit en cours ; le dernier est remplacé par un produit vierge. */
+  readonly remove: (calculId: string) => RemovedDraft | null;
+  readonly restore: (removed: RemovedDraft) => void;
+  /** Le prix enregistré a été supprimé : plus aucun produit en cours ne s'y rattache. */
+  readonly unlink: (priceId: string) => void;
   readonly calcul: Calcul;
   /** Le prix enregistré dont ce brouillon est la version en cours d'édition (« Mettre à jour »), ou `null`. */
   readonly linkedPriceId: string | null;
@@ -75,9 +103,28 @@ export interface CalcState {
   readonly dismissIntegrity: () => void;
 }
 
-interface DraftData {
-  readonly calcul: Calcul;
-  readonly linkedPriceId: string | null;
+interface DraftData extends Draft {
+  readonly drafts: readonly Draft[];
+}
+
+/** Remplace dans la liste le produit affiché (`activeId`) par sa nouvelle version. */
+const withActive = (state: DraftData, next: Draft, activeId = state.calcul.id): DraftData => ({
+  ...next,
+  drafts: state.drafts.map((draft) => (draft.calcul.id === activeId ? next : draft)),
+});
+
+const show = ({ calcul, linkedPriceId }: Draft) => ({ calcul, linkedPriceId });
+
+/** Relit la liste stockée ; les entrées illisibles sont écartées, le produit affiché y figure toujours. */
+function readDrafts(raw: unknown, active: Draft): readonly Draft[] {
+  const stored = Array.isArray(raw) ? (raw as readonly { calcul?: unknown; linkedPriceId?: unknown }[]) : [];
+  const drafts = stored.flatMap((entry) => {
+    const parsed = calculSchema.safeParse(entry?.calcul);
+    if (!parsed.success) return [];
+    return [{ calcul: parsed.data, linkedPriceId: typeof entry.linkedPriceId === "string" ? entry.linkedPriceId : null }];
+  });
+  if (!drafts.some((draft) => draft.calcul.id === active.calcul.id)) return [active, ...drafts];
+  return drafts.map((draft) => (draft.calcul.id === active.calcul.id ? active : draft));
 }
 
 const sumLines = <T>(lines: readonly T[], value: (line: T) => number): number | null =>
@@ -89,12 +136,14 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
     persist<CalcState, [], [], DraftData>(
       (set, get) => {
         const edit = (change: (calcul: Calcul) => Calcul): void => {
-          set((state) => ({ calcul: { ...change(state.calcul), modifieLe: nowIso() } }));
+          set((state) => withActive(state, { calcul: { ...change(state.calcul), modifieLe: nowIso() }, linkedPriceId: state.linkedPriceId }));
         };
 
+        const first: Draft = { calcul: newCalcul(), linkedPriceId: null };
+
         return {
-          calcul: newCalcul(),
-          linkedPriceId: null,
+          ...first,
+          drafts: [first],
           integrity: { draftLost: false },
           setType: (type) => edit((c) => applyType(c, type)),
           setNom: (nom) => edit((c) => ({ ...c, nom: nom.slice(0, 80) })),
@@ -242,9 +291,54 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
           setPrixActuel: (prixActuel) => edit((c) => ({ ...c, prixActuel })),
           setModeResultat: (modeResultat) => edit((c) => ({ ...c, modeResultat })),
 
-          reset: () => set({ calcul: newCalcul(get().calcul.type), linkedPriceId: null }),
-          load: (calcul, linkedPriceId = null) => set({ calcul, linkedPriceId }),
-          linkTo: (linkedPriceId) => set({ linkedPriceId }),
+          reset: () => {
+            const blank: Draft = { calcul: newCalcul(get().calcul.type), linkedPriceId: null };
+            set({ ...blank, drafts: [blank] });
+          },
+          add: () =>
+            set((state) => {
+              const blank: Draft = { calcul: newCalcul(state.calcul.type), linkedPriceId: null };
+              return isBlank(state) ? withActive(state, blank) : { ...blank, drafts: [...state.drafts, blank] };
+            }),
+          load: (calcul, linkedPriceId = null) =>
+            set((state) => {
+              // Ce prix est déjà ouvert : on y revient sans écraser ce qui y a été saisi depuis.
+              const open = linkedPriceId === null ? undefined : state.drafts.find((d) => d.linkedPriceId === linkedPriceId);
+              if (open !== undefined) return show(open);
+              const next: Draft = { calcul, linkedPriceId };
+              if (state.drafts.some((d) => d.calcul.id === calcul.id)) return withActive(state, next, calcul.id);
+              return isBlank(state) ? withActive(state, next) : { ...next, drafts: [...state.drafts, next] };
+            }),
+          select: (calculId) =>
+            set((state) => {
+              const draft = state.drafts.find((d) => d.calcul.id === calculId);
+              return draft === undefined ? state : show(draft);
+            }),
+          remove: (calculId) => {
+            const { drafts, calcul } = get();
+            const index = drafts.findIndex((d) => d.calcul.id === calculId);
+            const draft = drafts[index];
+            if (draft === undefined) return null;
+            const left = drafts.filter((d) => d !== draft);
+            const rest = left.length > 0 ? left : [{ calcul: newCalcul(calcul.type), linkedPriceId: null }];
+            const neighbour = rest[Math.min(index, rest.length - 1)];
+            set(calculId === calcul.id && neighbour !== undefined ? { ...show(neighbour), drafts: rest } : { drafts: rest });
+            return { draft, index };
+          },
+          restore: ({ draft, index }) =>
+            set((state) => {
+              if (state.drafts.some((d) => d.calcul.id === draft.calcul.id)) return state;
+              // Le produit vierge posé à la place du dernier retiré disparaît au retour de celui-ci.
+              const kept = state.drafts.length === 1 && isBlank(state) ? [] : state.drafts;
+              const at = clamp(index, 0, kept.length);
+              return { ...show(draft), drafts: [...kept.slice(0, at), draft, ...kept.slice(at)] };
+            }),
+          linkTo: (linkedPriceId) => set((state) => withActive(state, { calcul: state.calcul, linkedPriceId })),
+          unlink: (priceId) =>
+            set((state) => {
+              const free = <T extends Draft>(d: T): T => (d.linkedPriceId === priceId ? { ...d, linkedPriceId: null } : d);
+              return { linkedPriceId: free(state).linkedPriceId, drafts: state.drafts.map(free) };
+            }),
           dismissIntegrity: () => set({ integrity: { draftLost: false } }),
         };
       },
@@ -252,17 +346,18 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
         name: STORAGE_KEYS.draft,
         version: PERSIST_VERSION,
         storage: jsonStorage<DraftData>(adapter, flags),
-        partialize: (state) => ({ calcul: state.calcul, linkedPriceId: state.linkedPriceId }),
+        partialize: (state) => ({ calcul: state.calcul, linkedPriceId: state.linkedPriceId, drafts: state.drafts }),
         migrate: (persisted) => persisted as DraftData,
         merge: (persisted, current) => {
           if (persisted === undefined || persisted === null) {
             return flags.unreadable ? { ...current, integrity: { draftLost: true } } : current;
           }
-          const stored = persisted as { calcul?: unknown; linkedPriceId?: unknown };
+          const stored = persisted as { calcul?: unknown; linkedPriceId?: unknown; drafts?: unknown };
           const parsed = calculSchema.safeParse(stored.calcul);
           if (!parsed.success) return { ...current, integrity: { draftLost: true } };
           const link = typeof stored.linkedPriceId === "string" ? stored.linkedPriceId : null;
-          return { ...current, calcul: parsed.data, linkedPriceId: link };
+          const active: Draft = { calcul: parsed.data, linkedPriceId: link };
+          return { ...current, ...active, drafts: readDrafts(stored.drafts, active) };
         },
       },
     ),

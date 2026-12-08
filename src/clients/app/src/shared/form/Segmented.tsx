@@ -30,13 +30,14 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
       aria-label={label}
       value={value}
       onValueChange={handleChange}
-      className="w-fit rounded-full bg-muted p-1"
+      spacing={1}
+      className="h-12 w-fit rounded-xl border border-input bg-card p-[3px] shadow-xs"
     >
       {options.map((option) => (
         <ToggleGroupItem
           key={option.value}
           value={option.value}
-          className="h-11 min-w-20 rounded-full px-5 text-base data-[state=on]:bg-foreground data-[state=on]:text-background"
+          className="relative h-10 min-w-16 rounded-lg px-4 text-base after:absolute after:inset-x-0 after:-inset-y-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
         >
           {option.label}
         </ToggleGroupItem>

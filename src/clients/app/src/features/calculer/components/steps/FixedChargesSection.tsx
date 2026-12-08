@@ -1,14 +1,13 @@
+import { useEffect } from "react";
 import { Link } from "react-router";
 import type { Calcul } from "@/core/model";
 import { useStores } from "@/data/storeContext";
 import { chargePresetsFor, REMUNERATION_LABEL } from "@/shared/costs/charges";
 import { ChargeLines } from "@/shared/costs/ChargeLines";
-import { AmountField } from "@/shared/form/AmountField";
-import { DisclosureToggle, Expand, FieldHeader } from "@/shared/layout/Disclosure";
+import { FieldHeader } from "@/shared/layout/Disclosure";
 import { HelpButton } from "@/shared/layout/HelpButton";
 import { TextAction } from "@/shared/layout/TextAction";
 import { formatAmount } from "@/core/amount";
-import { BEAT } from "@/shared/lib/motion";
 import { RemunerationReminder } from "@/features/calculer/components/RemunerationReminder";
 
 interface FixedChargesSectionProps {
@@ -28,6 +27,11 @@ export function FixedChargesSection({ calcul, fixed, sharedTotal, focusId, onFoc
   const hasRemuneration = chargesFixes.lignes.some((line) => line.label === REMUNERATION_LABEL);
   const showReminder =
     fixed !== null && !calcul.remunerationRappelVu && !hasRemuneration && chargesFixes.source === "propre";
+
+  // La saisie est toujours détaillée : un ancien total devient une ligne « Autres charges ».
+  useEffect(() => {
+    if (!sharedMode && chargesFixes.mode === "total") actions.setChargesMode("detail");
+  }, [calcul.id, sharedMode, chargesFixes.mode]);
 
   function togglePreset(label: string): void {
     const id = actions.toggleChargePreset(label);
@@ -68,38 +72,16 @@ export function FixedChargesSection({ calcul, fixed, sharedTotal, focusId, onFoc
         </div>
       ) : (
         <div className="grid gap-4">
-          {chargesFixes.mode === "total" ? (
-            <AmountField
-              id="fixed"
-              label="Charges fixes du mois"
-              hint="Loyer, électricité, transport… et votre salaire."
-              example="220 000"
-              unit="FCFA"
-              beat={BEAT.field2}
-              action={help}
-              value={chargesFixes.total}
-              onChange={actions.setChargesTotal}
-            />
-          ) : (
-            <Expand className="grid gap-4">
-              <FieldHeader title="Charges fixes du mois" help={help} />
-              <ChargeLines
-                lines={chargesFixes.lignes}
-                presets={chargePresetsFor(calcul.type)}
-                total={fixed}
-                focusId={focusId}
-                onTogglePreset={togglePreset}
-                onAddCustom={() => onFocusId(actions.addChargeLine({ label: "" }))}
-                onUpdate={actions.updateChargeLine}
-                onRemove={actions.removeChargeLine}
-              />
-            </Expand>
-          )}
-          <DisclosureToggle
-            expanded={chargesFixes.mode === "detail"}
-            collapsedLabel="Détailler mes charges"
-            expandedLabel="Revenir au total des charges"
-            onToggle={() => actions.setChargesMode(chargesFixes.mode === "total" ? "detail" : "total")}
+          <FieldHeader title="Charges fixes du mois" help={help} />
+          <ChargeLines
+            lines={chargesFixes.lignes}
+            presets={chargePresetsFor(calcul.type)}
+            total={fixed}
+            focusId={focusId}
+            onTogglePreset={togglePreset}
+            onAddCustom={() => onFocusId(actions.addChargeLine({ label: "" }))}
+            onUpdate={actions.updateChargeLine}
+            onRemove={actions.removeChargeLine}
           />
           {sharedTotal > 0 && (
             <TextAction onClick={() => actions.setChargesSource("activite")}>Utiliser mes charges partagées</TextAction>

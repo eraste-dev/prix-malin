@@ -24,9 +24,10 @@ import { ThemeProvider, useThemeContext } from "@/shared/theme/themeContext";
 function Layout() {
   const { effective } = useThemeContext();
   const { pathname } = useLocation();
-  // Calculer va plus loin à `lg` : deux zones (docs/16 « Étendue », RSP-02) ; l'Accueil est pleine largeur (DESIGN.md Layout).
+  // Calculer prend tout l'écran (DESIGN.md « Calculer en pleine largeur ») ; l'Accueil est pleine largeur (DESIGN.md Layout).
   const isHome = pathname === "/";
-  const isWide = pathname.startsWith("/calculer");
+  // Pages qui ouvrent sur un hero de bord à bord : elles posent leurs propres marges.
+  const fullBleed = isHome || pathname === "/calculer";
   // Écrans de tâche (Calculer, exemple guidé) : pas de pied de page, le rail fixe et le résultat collant l'ignorent.
   const hasFooter = !pathname.startsWith("/calculer") && !pathname.startsWith("/exemple");
   return (
@@ -44,14 +45,14 @@ function Layout() {
         tabIndex={-1}
         className={cn(
           "outline-none",
-          isHome
-            ? "grid grid-cols-[minmax(0,1fr)]"
+          fullBleed
+            ? "grid grid-cols-[minmax(0,1fr)] content-start"
             : "mx-auto grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-6 lg:pt-24",
-            hasFooter ? (isHome ? "pb-0" : "pb-12") : "pb-32 lg:pb-16",
-          !isHome && (isWide ? "max-w-xl md:max-w-2xl lg:max-w-[1200px]" : "max-w-xl md:max-w-2xl lg:max-w-3xl"),
+            hasFooter ? (isHome ? "pb-0" : "pb-12") : !fullBleed && "pb-32 lg:pb-16",
+          !fullBleed && "max-w-xl md:max-w-2xl lg:max-w-3xl",
         )}
       >
-        {isHome ? (
+        {fullBleed ? (
           // Pleine largeur : le hero déborde du conteneur ; les avertissements gardent le conteneur du site.
           <Container className="pt-6 empty:hidden lg:pt-24">
             <IntegrityBanners />
@@ -76,7 +77,7 @@ function AppRoutes() {
       <Route path="bienvenue" element={<OnboardingPage />} />
       <Route element={<Layout />}>
         <Route index element={<AccueilPage />} />
-        <Route path="calculer" element={<CalculerPage />} />
+        <Route path="calculer" element={<CalculerPage hero />} />
         <Route path="exemple" element={<ExamplePage />} />
         <Route path="prix" element={<MesPrixPage />} />
         <Route path="activite" element={<ActivitePage />} />

@@ -123,7 +123,7 @@ export function OnboardingPage() {
 
   function startOwn(): void {
     stores.settings.getState().markOnboardingSeen();
-    stores.calc.getState().reset();
+    stores.calc.getState().add();
     void navigate("/calculer", { replace: true });
   }
 

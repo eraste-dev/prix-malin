@@ -66,7 +66,7 @@ export function DesktopHeader() {
   const scrolled = useScrolled(SOLID_AFTER_PX);
   const [openMenu, setOpenMenu] = useState("");
   /** Un menu ouvert rend la barre blanche : le panneau blanc s’y raccorde et le texte reste lisible. */
-  const overHero = pathname === "/" && !scrolled && openMenu === "";
+  const overHero = (pathname === "/" || pathname === "/calculer") && !scrolled && openMenu === "";
   const tone = cn(
     NO_PILL,
     LINE,
@@ -85,7 +85,7 @@ export function DesktopHeader() {
         overHero ? "border-transparent bg-transparent text-hero-foreground" : "border-border bg-card text-foreground",
       )}
     >
-      <Container>
+      <Container className={cn(pathname.startsWith("/calculer") && "max-w-[2000px] lg:px-12")}>
         <NavigationMenu
           viewport
           onValueChange={setOpenMenu}

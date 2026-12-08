@@ -41,8 +41,8 @@ interface DisclosureToggleProps {
 }
 
 /**
- * Barre qui plie et déplie un détail : fond teinté pleine largeur, texte à gauche, chevron à droite, et
- * `aria-expanded` pour les lecteurs d'écran. On voit que c'est un élément qui s'ouvre (DESIGN.md « Formulaire »).
+ * Lien discret qui plie et déplie un détail : texte puis chevron, et
+ * `aria-expanded` pour les lecteurs d'écran (DESIGN.md « Lignes de détail »).
  */
 export function DisclosureToggle({ expanded, onToggle, collapsedLabel, expandedLabel }: DisclosureToggleProps) {
   return (
@@ -50,7 +50,7 @@ export function DisclosureToggle({ expanded, onToggle, collapsedLabel, expandedL
       type="button"
       aria-expanded={expanded}
       onClick={onToggle}
-      className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-2xl bg-muted px-4 text-left text-base font-semibold transition-colors hover:bg-muted/70 focus-visible:outline-3 focus-visible:outline-ring"
+      className="flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-md text-left text-base text-muted-foreground underline-offset-4 outline-offset-4 hover:text-foreground hover:underline focus-visible:outline-3 focus-visible:outline-ring"
     >
       <span>{expanded ? expandedLabel : collapsedLabel}</span>
       <DisclosureChevron open={expanded} />

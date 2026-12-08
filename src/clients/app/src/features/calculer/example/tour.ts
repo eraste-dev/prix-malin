@@ -41,8 +41,8 @@ export function tourSteps(price: number, onFinish: () => void): DriveStep[] {
     {
       element: 'form[aria-label="Vos trois questions"]',
       popover: {
-        title: "Trois nombres",
-        description: "Ce que ça vous coûte, vos charges du mois, vos ventes. Ici, tout est déjà rempli.",
+        title: "Vos coûts et vos charges",
+        description: "Ce que ça vous coûte et vos charges du mois. Ici, tout est déjà rempli, avec les ventes au-dessus.",
       },
     },
     {

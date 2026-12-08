@@ -33,6 +33,7 @@ Chaque décision structurante est tracée ici : **contexte, options, choix, cons
 | [0015](0015-visite-guidee-driverjs.md) | Visite guidée : driver.js (version épinglée) | Proposée |
 | [0016](0016-bilan-du-mois-reel.md) | Bilan du mois : le réel à côté du prévu | Proposée |
 | [0017](0017-avatar-3d-threejs.md) | Avatar 3D de l'Accueil : three.js épinglé, chargé à la demande | Proposée |
+| [0018](0018-plusieurs-produits-en-cours.md) | Plusieurs produits en cours de saisie dans Calculer | Acceptée |
 
 ## Modèle
 

@@ -1,10 +1,10 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { formatMoney } from "@/core/amount";
 import { materialCostOf, type MaterialItem } from "@/core/model";
 import { PURCHASE_UNITS } from "@/shared/lib/units";
+import { LINES_ACTIONS, LinesTable } from "@/shared/form/LinesTable";
 import { AmountField } from "@/shared/form/AmountField";
 import { DecimalField } from "@/shared/form/DecimalField";
 import { DisclosureToggle, Expand } from "@/shared/layout/Disclosure";
@@ -38,92 +38,44 @@ export function RawMaterials({ materials, perUnit, focusId, onAdd, onUpdate, onR
             Pour chaque matière : ce que vous payez pour un achat (un sac, un carton…) et combien de produits vous en tirez.
             Le coût d'une unité est calculé pour vous.
           </p>
-          <ul className="grid list-none gap-0 divide-y divide-border rounded-2xl border border-border p-0 empty:border-0">
-            {materials.map((material, index) => {
+          <LinesTable
+            label="Matières premières"
+            tip="Un sac à 25 000 F qui donne 500 bouteilles revient à 50 F la bouteille."
+            columns={["Matière", "Prix d'achat", "Unité d'achat", "Unités produites", "Coût par unité"]}
+            rows={materials.map((material, index) => {
               const rank = index + 1;
-              return (
-                <li key={material.id} className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4">
-                  <div className="flex items-start gap-2">
-                    <div className="min-w-0 flex-1">
-                      <TextField
-                        id={`material-label-${material.id}`}
-                        label={`Nom de la matière ${rank}`}
-                        labelHidden
-                        placeholder="ex. Sucre"
-                        autoFocus={focusId === material.id}
-                        value={material.label}
-                        onChange={(label) => onUpdate(material.id, { label })}
-                      />
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Supprimer la matière ${rank}`}
-                      onClick={() => onRemove(material.id)}
-                      className="size-12 shrink-0 rounded-xl"
-                    >
-                      <Trash2 className="size-5" aria-hidden="true" />
-                    </Button>
-                  </div>
-                  <AmountField
-                    id={`material-price-${material.id}`}
-                    label={`Prix d'achat de la matière ${rank}`}
-                    labelHidden
-                    example="25 000"
-                    unit="FCFA"
-                    value={material.prix === 0 ? null : material.prix}
-                    onChange={(prix) => onUpdate(material.id, { prix: prix ?? 0 })}
-                  />
-                  <div className="grid gap-2">
-                    <TextField
-                      id={`material-unit-${material.id}`}
-                      label={`Unité d'achat de la matière ${rank}`}
-                      labelHidden
-                      placeholder="ex. sac"
-                      maxLength={20}
-                      value={material.unite}
-                      onChange={(unite) => onUpdate(material.id, { unite })}
-                    />
-                    <div className="flex flex-wrap gap-2">
-                      {PURCHASE_UNITS.map((unit) => (
-                        <Button
-                          key={unit}
-                          type="button"
-                          variant="outline"
-                          aria-pressed={material.unite === unit}
-                          onClick={() => onUpdate(material.id, { unite: unit })}
-                          className={cn(
-                            "h-11 rounded-full px-4 text-base",
-                            material.unite === unit && "border-foreground bg-foreground text-background hover:bg-foreground/90 hover:text-background",
-                          )}
-                        >
-                          {unit}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="grid gap-2">
-                    <p className="text-sm text-muted-foreground">Combien d'unités vendues pour un achat ?</p>
-                    <DecimalField
-                      id={`material-yield-${material.id}`}
-                      label={`Unités produites avec cet achat (matière ${rank})`}
-                      value={material.rendement}
-                      onChange={(rendement) => onUpdate(material.id, { rendement })}
-                    />
-                  </div>
-                  <p className="flex justify-between gap-4 text-muted-foreground">
-                    <span>Coût par unité</span>
-                    <span className="font-semibold text-foreground tabular-nums">{formatMoney(materialCostOf(material))} F</span>
-                  </p>
-                </li>
-              );
+              return {
+                key: material.id,
+          name: material.label || `la matière ${rank}`,
+          onRemove: () => onRemove(material.id),
+                cells: [
+                  <TextField id={`material-label-${material.id}`} label={`Nom de la matière ${rank}`} labelHidden placeholder="ex. Sucre" autoFocus={focusId === material.id} value={material.label} onChange={(label) => onUpdate(material.id, { label })} className="h-11 rounded-lg text-base md:text-base" />,
+                  <AmountField id={`material-price-${material.id}`} label={`Prix d'achat de la matière ${rank}`} labelHidden example="25 000" unit="F" value={material.prix === 0 ? null : material.prix} onChange={(prix) => onUpdate(material.id, { prix: prix ?? 0 })} className="h-11 min-w-28 rounded-lg pr-8 text-base md:text-base" />,
+                  <>
+                    <TextField id={`material-unit-${material.id}`} label={`Unité d'achat de la matière ${rank}`} labelHidden placeholder="ex. sac" maxLength={20} list="purchase-units" value={material.unite} onChange={(unite) => onUpdate(material.id, { unite })} className="h-11 rounded-lg text-base md:text-base" />
+                  </>,
+                  <DecimalField id={`material-yield-${material.id}`} label={`Unités produites avec cet achat (matière ${rank})`} value={material.rendement} onChange={(rendement) => onUpdate(material.id, { rendement })} className="h-11 min-w-16 rounded-lg text-base md:text-base" />,
+                  <span className="flex min-h-11 items-center font-semibold whitespace-nowrap tabular-nums">{formatMoney(materialCostOf(material))} F</span>,
+                ],
+                action: (
+                  <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer la matière ${rank}`} onClick={() => onRemove(material.id)} className="size-11 rounded-xl">
+                <Trash2 className="size-5" aria-hidden="true" />
+              </Button>
+                ),
+              };
             })}
-          </ul>
-          <Button type="button" variant="outline" onClick={onAdd} className="h-11 w-fit rounded-full px-4 text-base">
-            <Plus className="size-4" aria-hidden="true" />
-            Ajouter une matière
-          </Button>
+          />
+          <datalist id="purchase-units">
+            {PURCHASE_UNITS.map((unit) => (
+              <option key={unit} value={unit} />
+            ))}
+          </datalist>
+          <div className={LINES_ACTIONS}>
+            <Button type="button" variant="ghost" onClick={onAdd} className="h-11 w-fit rounded-md px-2 text-base font-normal text-muted-foreground hover:text-foreground">
+              <Plus className="size-4" aria-hidden="true" />
+              Ajouter une matière
+            </Button>
+          </div>
           {materials.length > 0 && (
             <p className="flex justify-between gap-4 font-semibold">
               <span>Matières par unité</span>

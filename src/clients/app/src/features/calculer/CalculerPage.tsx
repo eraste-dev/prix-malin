@@ -1,23 +1,24 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { chargesTotalOf, directTotalOf } from "@/core/model";
 import { usePrices } from "@/data/storeContext";
 import { PageHeader } from "@/shared/layout/PageHeader";
 import { ChangeActivityDialog } from "@/features/calculer/components/ChangeActivityDialog";
+import { CalculerHero } from "@/features/calculer/components/CalculerHero";
+import { ProductBar } from "@/features/calculer/components/ProductBar";
 import { SaveSheet } from "@/features/calculer/components/SaveSheet";
 import { ShareSheet } from "@/features/calculer/components/ShareSheet";
-import { StepRail } from "@/features/calculer/components/StepRail";
 import { AdjustStep } from "@/features/calculer/components/steps/AdjustStep";
 import { NumbersStep } from "@/features/calculer/components/steps/NumbersStep";
 import { ResultStep } from "@/features/calculer/components/steps/ResultStep";
 import { TypeStep } from "@/features/calculer/components/steps/TypeStep";
 import { buildSummary, defaultPriceName } from "@/features/calculer/lib/share";
-import { computeStepStatuses, describeSteps, STEP_TITLES } from "@/features/calculer/lib/steps";
+import { computeStepStatuses } from "@/features/calculer/lib/steps";
 import { useActivity } from "@/features/calculer/lib/useActivity";
 import { useEffectiveCalcul } from "@/features/calculer/lib/useEffectiveCalcul";
 import { useSavePrice } from "@/features/calculer/lib/useSavePrice";
 
-/** Écran Calculer : un stepper vertical fixe, de « Que vendez-vous ? » jusqu'au prix et à ses réglages. */
-export function CalculerPage() {
+/** Écran Calculer : les produits en cartes, puis la saisie du produit choisi et son prix. */
+export function CalculerPage({ hero = false }: { readonly hero?: boolean }) {
   const { calcul, linkedPriceId, sharedTotal, effective, outcome, baseline } = useEffectiveCalcul();
   const { activity, pending, requestChange, confirmChange, cancelChange } = useActivity();
   const canUpdate = usePrices((state) => state.prices.some((price) => price.id === linkedPriceId));
@@ -33,48 +34,37 @@ export function CalculerPage() {
   const { savePrice, updatePrice } = useSavePrice(effective, result, linkedPriceId);
 
   const statuses = computeStepStatuses({ hasCost: cost !== null, hasResult: unlocked });
-  const summaries = describeSteps({
-    activityLabel: activity.label,
-    cost,
-    fixed,
-    volume: calcul.volume,
-    price: "data" in baseline ? baseline.data.priceExclVat : null,
-    marginPct: calcul.marge,
-    feePct: calcul.frais,
-  });
+
+  // Avec le hero, la page est de bord à bord : elle pose elle-même ses marges. L'exemple guidé garde le titre simple.
+  const Body = hero ? "div" : Fragment;
+  const bodyProps = hero
+    ? { className: "mx-auto grid w-full max-w-[2000px] grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-8 pb-32 md:px-8 lg:px-12 lg:pb-16" }
+    : {};
 
   return (
     <>
-      <PageHeader>Calculer un prix</PageHeader>
+      {hero ? <CalculerHero /> : <PageHeader>Calculer un prix</PageHeader>}
 
-      <div className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3">
-        <StepRail titles={STEP_TITLES} statuses={statuses} summaries={summaries} />
-        {/* Colonne réservée : le rail est en position fixe, hors du flux. */}
-        <div aria-hidden="true" />
-        {/* À partir de `lg` : deux zones côte à côte (docs/16 « Étendue », RSP-02) — saisies à gauche, résultat collé à droite. */}
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:gap-y-12">
-          <TypeStep status={statuses.type} calcul={calcul} activityId={activity.id} onActivityChange={requestChange} />
-          <NumbersStep
-            status={statuses.numbers}
-            calcul={calcul}
-            activity={activity}
-            cost={cost}
-            fixed={fixed}
-            sharedTotal={sharedTotal}
-          />
-          <ResultStep
-            status={statuses.result}
-            unlocked={unlocked}
-            calcul={calcul}
-            effective={effective}
-            result={result}
-            message={message}
-            onSave={() => setSaveOpen(true)}
-            onShare={() => setShareOpen(true)}
-          />
-          <AdjustStep status={statuses.adjust} unlocked={unlocked} />
-        </div>
+      <Body {...bodyProps}>
+      <ProductBar />
+
+      {/* `key` : le détail repart à neuf pour chaque produit, sans texte en cours resté du précédent. */}
+      <div key={calcul.id} className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-8">
+        <TypeStep status={statuses.type} calcul={calcul} activityId={activity.id} onActivityChange={requestChange} />
+        <NumbersStep status={statuses.numbers} calcul={calcul} activity={activity} cost={cost} fixed={fixed} sharedTotal={sharedTotal} />
+        <ResultStep
+          status={statuses.result}
+          unlocked={unlocked}
+          calcul={calcul}
+          effective={effective}
+          result={result}
+          message={message}
+          onSave={() => setSaveOpen(true)}
+          onShare={() => setShareOpen(true)}
+        />
+        <AdjustStep status={statuses.adjust} unlocked={unlocked} />
       </div>
+      </Body>
 
       <ChangeActivityDialog pending={pending} onConfirm={confirmChange} onCancel={cancelChange} />
       <SaveSheet

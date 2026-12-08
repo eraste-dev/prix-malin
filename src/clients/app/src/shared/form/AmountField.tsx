@@ -13,6 +13,8 @@ interface AmountFieldProps {
   /** Exemple clair, montré en filigrane tant que le champ est vide. */
   readonly example?: string;
   readonly unit?: string;
+  /** Filigrane brut, sans « ex. » (cellules d'un tableau). */
+  readonly placeholder?: string;
   /** Temps fort de la choregraphie d'entree (voir lib/motion.ts). */
   readonly beat?: number;
   /** Libellé lu par les lecteurs d'écran seulement (champs répétés d'une liste). */
@@ -34,6 +36,7 @@ export function AmountField({
   hint,
   example,
   unit,
+  placeholder,
   beat = 0,
   labelHidden = false,
   autoFocus = false,
@@ -80,7 +83,7 @@ export function AmountField({
           autoComplete="off"
           autoFocus={autoFocus}
           aria-describedby={hintId}
-          placeholder={example === undefined ? undefined : `ex. ${example}`}
+          placeholder={placeholder ?? (example === undefined ? undefined : `ex. ${example}`)}
           value={formatAmount(value)}
           onChange={handleChange}
           className={cn("h-12 rounded-xl text-xl tabular-nums md:text-xl", unit !== undefined && "pr-20", className)}

@@ -1,6 +1,6 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ChefHat, ShoppingBag, Wrench, type LucideIcon } from "lucide-react";
+import { Check, ChefHat, ShoppingBag, Wrench, type LucideIcon } from "lucide-react";
 import { useRef } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ACTIVITIES, type ActivityId } from "@/core/activity";
@@ -17,7 +17,7 @@ interface ActivityChoiceProps {
   readonly onChange: (id: ActivityId) => void;
 }
 
-/** Q1 « Que vendez-vous ? » : trois tuiles à icône côte à côte, posées sur le fond (docs/15 E02). */
+/** Q1 « Que vendez-vous ? » : trois choix en rangée (icône, nom, exemple), empilés sur mobile (docs/15 E02). */
 export function ActivityChoice({ value, onChange }: ActivityChoiceProps) {
   const ref = useRef<HTMLDivElement>(null);
   const mounted = useRef(false);
@@ -55,7 +55,7 @@ export function ActivityChoice({ value, onChange }: ActivityChoiceProps) {
       onValueChange={handleChange}
       variant="outline"
       spacing={2}
-      className="grid w-full grid-cols-3 gap-3"
+      className="grid w-full grid-cols-1 gap-3 md:grid-cols-3"
     >
       {ACTIVITIES.map((activity) => {
         const Icon = ICONS[activity.id];
@@ -63,11 +63,18 @@ export function ActivityChoice({ value, onChange }: ActivityChoiceProps) {
           <ToggleGroupItem
             key={activity.id}
             value={activity.id}
-            className="h-auto min-h-28 w-full flex-col justify-center gap-3 rounded-3xl bg-card px-1 py-4 text-center data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+            className="group/activity h-auto min-h-20 w-full min-w-0 justify-start gap-3 rounded-2xl border-2 bg-card p-3 text-left whitespace-normal data-[state=on]:border-primary data-[state=on]:bg-primary/5 data-[state=on]:text-foreground"
           >
-            <Icon className="size-7" aria-hidden="true" />
-            <span className="max-w-full text-base font-semibold break-words hyphens-auto">{activity.label}</span>
-            <span className="sr-only">{activity.example}</span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted group-data-[state=on]/activity:bg-primary group-data-[state=on]/activity:text-primary-foreground">
+              <Icon className="size-5" aria-hidden="true" />
+            </span>
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className="text-base font-semibold break-words hyphens-auto">{activity.label}</span>
+              <span className="text-sm leading-snug font-normal text-muted-foreground">{activity.example}</span>
+            </span>
+            <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center self-start rounded-full border border-border group-data-[state=on]/activity:border-primary group-data-[state=on]/activity:bg-primary group-data-[state=on]/activity:text-primary-foreground">
+              <Check className="size-3 opacity-0 group-data-[state=on]/activity:opacity-100" />
+            </span>
           </ToggleGroupItem>
         );
       })}
