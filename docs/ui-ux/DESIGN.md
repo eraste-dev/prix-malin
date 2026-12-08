@@ -330,6 +330,8 @@ Chaque composant vient de shadcn/ui (`src/clients/app/src/components/ui/`) et se
 
 | Date | Changement | Raison |
 |---|---|---|
+| 2026-12-08 | Barre de produits : défilement avec le `ScrollArea` de shadcn ; la barre n'apparaît qu'au survol et s'efface 600 ms après le départ du curseur | La barre native, toujours visible, alourdissait la bande des produits |
+| 2026-12-08 | Barre de produits : « Ajouter un produit » reste fixe à droite des onglets, seuls les onglets défilent ; l'onglet ouvert est ramené à l'écran ; sur mobile, le bouton se réduit au « + » | Avec beaucoup de produits, le bouton d'ajout défilait hors de vue |
 | 2026-12-08 | Calculer : **le titre du bandeau est le nom de la feuille**, éditable sur place (aussi dans l'onglet), sans mention d'enregistrement. Barre de produits en onglets numérotés dans une carte ; « Ajouter un produit » ajoute toujours et place le curseur sur le nom. | Demandé par le propriétaire. |
 | 2026-12-08 | **Titre de la feuille éditable sur la page** (comme un document) : grand texte sans cadre, filet au survol et au focus, crayon tant qu'on n'écrit pas, « Enregistré automatiquement » dessous. | Demandé par le propriétaire : un éditeur en direct, pas un champ de formulaire. |
 | 2026-12-08 | **Les champs parlent le métier choisi** (nom, « Vendu par » / « Facturé par », volume, titre et exemples des coûts) ; les trois cartes de type ont la même hauteur. | Demandé par le propriétaire. |
