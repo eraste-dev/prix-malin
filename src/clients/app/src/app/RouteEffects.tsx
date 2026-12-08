@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router";
+import { useCalc } from "@/data/storeContext";
 import { findArticle } from "@/shared/content/comprendre";
 
 const TITLES: Readonly<Record<string, string>> = {
   "/calculer": "Calculer un prix",
-  "/prix": "Mes prix",
-  "/activite": "Mon activité",
+  "/prix": "Mes feuilles",
   "/comprendre": "Guides",
   "/reglages": "Préférences",
   "/exemple": "Exemple guidé",
@@ -23,9 +23,14 @@ export function RouteEffects() {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
   const previous = useRef(pathname);
+  const sheetName = useCalc((state) => state.sheets.find((item) => item.id === state.sheetId)?.nom.trim() ?? "");
+
+  // Dans Calculer, l'onglet porte le nom de la feuille ouverte.
+  useEffect(() => {
+    document.title = pathname === "/calculer" && sheetName !== "" ? `${sheetName} · Prix Malin` : titleOf(pathname);
+  }, [pathname, sheetName]);
 
   useEffect(() => {
-    document.title = titleOf(pathname);
     if (previous.current === pathname) return;
     previous.current = pathname;
     if (navigationType !== "POP") window.scrollTo(0, 0);

@@ -62,7 +62,7 @@ export function tourSteps(price: number, onFinish: () => void): DriveStep[] {
     },
     {
       element: '[data-tour="save"]',
-      popover: { title: "Vos prix", description: "Gardez vos prix pour les retrouver." },
+      popover: { title: "Partager", description: "Envoyez votre prix. Il est enregistré tout seul." },
     },
     {
       popover: {

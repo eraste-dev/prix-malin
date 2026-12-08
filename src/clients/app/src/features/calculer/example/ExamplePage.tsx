@@ -58,7 +58,7 @@ function ExampleFrame({ real }: { readonly real: AppStores }) {
   }, []);
 
   function makeMine(): void {
-    real.calc.getState().add();
+    real.calc.getState().addSheet();
     void navigate("/calculer");
   }
 

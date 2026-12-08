@@ -19,10 +19,6 @@ interface LinesTableProps {
   readonly tip?: string;
 }
 
-/** Bande des actions sous un tableau : teintée et sans bordure pleine, pour ne pas la confondre avec une ligne. */
-export const LINES_ACTIONS =
-  "flex flex-wrap items-center gap-2 rounded-2xl bg-muted p-2 [&>button]:border [&>button]:border-border [&>button]:bg-card [&>button]:px-3 [&>button]:font-medium [&>button]:text-foreground";
-
 /**
  * Lignes de saisie en tableau (DESIGN.md « Lignes de détail »). La largeur du bloc décide (requête de conteneur) :
  * sous 36 rem chaque ligne devient une fiche, la première colonne sur toute la largeur, les autres libellées.

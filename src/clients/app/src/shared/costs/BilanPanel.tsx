@@ -7,8 +7,8 @@ import { removeWithUndo } from "@/shared/lib/undo";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatAmount } from "@/core/amount";
-import { currentMonth, planOf, varianceOf, type Bilan } from "@/data/stores/bilans";
-import { useBilans, usePrices, useStores } from "@/data/storeContext";
+import { currentMonth, planOf, varianceOf, type Bilan, type PlannedProduct } from "@/data/stores/bilans";
+import { useBilans, useStores } from "@/data/storeContext";
 import { AmountField } from "@/shared/form/AmountField";
 
 const signed = (value: number): string => `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatAmount(Math.abs(Math.round(value)))} F`;
@@ -52,11 +52,10 @@ function BilanLine({ bilan, onRemove }: { readonly bilan: Bilan; readonly onRemo
 }
 
 /** Bilan du mois (RG-22) : ce qui s'est vraiment passé face au prévu, et pourquoi l'écart. Niveau 3. */
-export function BilanPanel() {
+export function BilanPanel({ products }: { readonly products: readonly PlannedProduct[] }) {
   const stores = useStores();
-  const prices = usePrices((state) => state.prices);
   const bilans = useBilans((state) => state.bilans);
-  const eligible = prices.filter((price) => planOf(price) !== null);
+  const eligible = products.filter((price) => planOf(price) !== null);
   const [priceId, setPriceId] = useState("");
   const [mois, setMois] = useState(currentMonth());
   const [volume, setVolume] = useState<number | null>(null);
@@ -84,7 +83,7 @@ export function BilanPanel() {
 
       {eligible.length === 0 ? (
         <p className="rounded-3xl bg-card p-5 text-muted-foreground">
-          Enregistrez d'abord un prix avec ses ventes par mois : il servira de prévu.
+          Indiquez les ventes par mois d'un produit : son prix servira de prévu.
         </p>
       ) : (
         <div className="grid gap-4 rounded-3xl bg-card p-5">

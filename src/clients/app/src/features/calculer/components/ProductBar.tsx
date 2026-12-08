@@ -1,30 +1,28 @@
 import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { computeOutcome } from "@/core/outcome";
-import { useActivityCharges, useCalc, usePrices, useStores } from "@/data/storeContext";
-import { sharedTotalOf } from "@/data/stores/index";
+import { useCalc, useStores } from "@/data/storeContext";
 import { cn } from "@/lib/utils";
-import { pinnedPercent, withSharedCharges } from "@/shared/costs/shared";
+import { productInSheet } from "@/shared/costs/sheet";
+import { UNDO_MS } from "@/shared/lib/undo";
 
-const UNDO_MS = 6000;
 const FOCUS_RING = "outline-offset-2 focus-visible:outline-3 focus-visible:outline-ring";
 
-/** Les produits en cours de saisie : passer de l'un à l'autre, en ajouter, en retirer (DESIGN.md « Barre de produits »). */
+/** Les produits de la feuille ouverte : passer de l'un à l'autre, en ajouter, en retirer (DESIGN.md « Barre de produits »). */
 export function ProductBar() {
   const stores = useStores();
-  const drafts = useCalc((state) => state.drafts);
+  const sheet = useCalc((state) => state.sheets.find((item) => item.id === state.sheetId)!);
   const activeId = useCalc((state) => state.calcul.id);
-  const sharedTotal = useActivityCharges((state) => sharedTotalOf(state.charges));
-  const percents = useActivityCharges((state) => state.percents);
-  const prices = usePrices((state) => state.prices);
 
-  function priceOf({ calcul, linkedPriceId }: (typeof drafts)[number]): string {
-    const others = prices
-      .filter((price) => price.id !== linkedPriceId)
-      .map((price) => ({ volume: price.calcul.volume, percent: pinnedPercent(percents, price.id) }));
-    const effective = withSharedCharges(calcul, sharedTotal, others, pinnedPercent(percents, linkedPriceId));
-    const outcome = computeOutcome({ ...effective, modeResultat: "conseille" });
-    return "data" in outcome ? `${outcome.data.customerPrice.toLocaleString("fr-FR")} F` : "à compléter";
+  function priceOf(calcul: (typeof sheet.produits)[number]): string | null {
+    const outcome = computeOutcome({ ...productInSheet(sheet, calcul), modeResultat: "conseille" });
+    return "data" in outcome ? `${outcome.data.customerPrice.toLocaleString("fr-FR")} F` : null;
+  }
+
+  /** Un nouveau produit, curseur sur son nom. */
+  function add(): void {
+    stores.calc.getState().add();
+    setTimeout(() => document.getElementById("nom")?.focus());
   }
 
   function remove(id: string, name: string): void {
@@ -37,29 +35,37 @@ export function ProductBar() {
   }
 
   return (
-    <nav aria-label="Produits en cours" className="-mb-4">
-      <ul className="flex gap-2 overflow-x-auto p-1">
-        {drafts.map((draft, index) => {
-          const { id, nom } = draft.calcul;
+    <nav aria-label="Produits de la feuille" className="-mb-4">
+      <ul className="flex items-stretch gap-2 overflow-x-auto rounded-3xl bg-card p-2">
+        {sheet.produits.map((product, index) => {
+          const { id, nom } = product;
           const name = nom.trim() === "" ? `Produit ${index + 1}` : nom.trim();
           const active = id === activeId;
           return (
-            <li key={id} className={cn("flex shrink-0 items-center rounded-2xl", active ? "bg-foreground text-background" : "bg-card")}>
+            <li key={id} className={cn("flex shrink-0 items-center rounded-2xl border-2", active ? "border-primary bg-primary/5" : "border-transparent bg-muted")}>
               <button
                 type="button"
                 aria-current={active ? "true" : undefined}
                 onClick={() => stores.calc.getState().select(id)}
-                className={cn("grid min-h-14 max-w-52 cursor-pointer content-center rounded-2xl px-4 text-left", FOCUS_RING)}
+                className={cn("flex min-h-14 max-w-64 cursor-pointer items-center gap-3 rounded-2xl py-1 pr-4 pl-2 text-left", FOCUS_RING)}
               >
-                <span className="truncate font-medium">{name}</span>
-                <span className="text-base tabular-nums opacity-70">{priceOf(draft)}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn("grid size-9 shrink-0 place-items-center rounded-xl font-semibold tabular-nums", active ? "bg-primary text-primary-foreground" : "bg-card")}
+                >
+                  {index + 1}
+                </span>
+                <span className="grid min-w-0">
+                  <span className="truncate font-semibold">{name}</span>
+                  {priceOf(product) !== null && <span className="text-muted-foreground tabular-nums">{priceOf(product)}</span>}
+                </span>
               </button>
-              {drafts.length > 1 && (
+              {sheet.produits.length > 1 && (
                 <button
                   type="button"
                   aria-label={`Retirer ${name}`}
                   onClick={() => remove(id, name)}
-                  className={cn("grid size-11 cursor-pointer place-items-center rounded-full opacity-70 hover:opacity-100", FOCUS_RING)}
+                  className={cn("mr-1 grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground", FOCUS_RING)}
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
@@ -70,10 +76,12 @@ export function ProductBar() {
         <li className="shrink-0">
           <button
             type="button"
-            onClick={() => stores.calc.getState().add()}
-            className={cn("flex min-h-14 cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-muted-foreground/50 px-4 font-medium hover:bg-card", FOCUS_RING)}
+            onClick={add}
+            className={cn("flex h-full min-h-14 cursor-pointer items-center gap-3 rounded-2xl py-1 pr-5 pl-2 font-semibold text-primary transition-colors hover:bg-primary/10", FOCUS_RING)}
           >
-            <Plus className="size-5" aria-hidden="true" />
+            <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <Plus className="size-5" />
+            </span>
             Ajouter un produit
           </button>
         </li>

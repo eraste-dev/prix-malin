@@ -9,7 +9,7 @@ export const CHARGE_PRESETS: readonly string[] = [
   "Électricité",
   "Eau",
   "Téléphone",
-  "Transport",
+  "Mes déplacements",
   "Aide ou salarié",
 ];
 

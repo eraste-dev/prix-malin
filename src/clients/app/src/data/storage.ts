@@ -14,6 +14,7 @@ export const STORAGE_KEYS = {
   settings: "pm:settings",
   activity: "pm:activity",
   bilans: "pm:bilans",
+  sheets: "pm:sheets",
 } as const;
 
 /** Stockage en mémoire : tests, et repli quand le navigateur refuse tout stockage. */

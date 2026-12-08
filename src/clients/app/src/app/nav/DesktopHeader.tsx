@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { UserRound } from "lucide-react";
+import { ArrowRight, UserRound } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router";
 import {
   NavigationMenu,
@@ -74,6 +74,16 @@ export function DesktopHeader() {
       ? "text-hero-foreground/80 after:bg-hero-foreground hover:text-hero-foreground focus:text-hero-foreground data-[state=open]:text-hero-foreground"
       : "text-muted-foreground after:bg-primary hover:text-foreground focus:text-foreground data-[state=open]:text-foreground",
   );
+  // Les actions de droite forment un groupe : mêmes hauteurs (44 px), mêmes arrondis, un contour pour les secondaires.
+  const outline = overHero
+    ? "border border-hero-foreground/30 text-hero-foreground hover:bg-hero-foreground/15"
+    : "border border-border text-foreground hover:bg-muted";
+  const account = cn(
+    NO_PILL,
+    outline,
+    "h-11 gap-2 rounded-full py-1 pr-4 pl-1 data-[state=open]:bg-muted",
+    overHero && "data-[state=open]:bg-hero-foreground/15",
+  );
   const learnActive = pathname.startsWith("/comprendre") || pathname.startsWith("/exemple");
   const compareActive = isActive(pathname, { to: "/comparer", label: "", Icon: UserRound, end: false });
 
@@ -90,7 +100,8 @@ export function DesktopHeader() {
           viewport
           onValueChange={setOpenMenu}
           aria-label="Navigation principale"
-          className="static h-20 max-w-none flex-1 justify-start gap-8"
+          // Radix entoure chaque liste d'une `div` : c'est elle qui doit s'étirer pour pousser les actions au bord droit.
+          className="static h-20 max-w-none flex-1 justify-start gap-8 [&>div:first-of-type]:flex-1"
         >
           <NavLink to="/" end aria-label="Prix Malin, accueil" className="rounded-md outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring">
             <BrandMark />
@@ -123,24 +134,28 @@ export function DesktopHeader() {
             </NavigationMenuItem>
           </NavigationMenuList>
 
-          <NavigationMenuList>
-            <MenuEntry menu={ACCOUNT_MENU} pathname={pathname} tone={tone} icon={<UserRound className="size-5" aria-hidden="true" />} />
-          </NavigationMenuList>
-
-          <ThemeButton
-            effective={effective}
-            onToggle={toggle}
-            className={cn(
-              "bg-transparent shadow-none ring-0",
-              overHero ? "text-hero-foreground hover:bg-hero-foreground/15" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          />
-          <Link
-            to="/calculer"
-            className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-3 focus-visible:outline-ring"
-          >
-            Calculer un prix
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeButton effective={effective} onToggle={toggle} className={cn("size-11 bg-transparent shadow-none ring-0", outline)} />
+            <NavigationMenuList>
+              <MenuEntry
+                menu={ACCOUNT_MENU}
+                pathname={pathname}
+                tone={account}
+                icon={
+                  <span className={cn("grid size-8 place-items-center rounded-full", overHero ? "bg-hero-foreground/15" : "bg-muted")}>
+                    <UserRound className="size-4" aria-hidden="true" />
+                  </span>
+                }
+              />
+            </NavigationMenuList>
+            <Link
+              to="/calculer"
+              className="group/cta ml-2 inline-flex h-11 items-center gap-2 rounded-full bg-primary pr-5 pl-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-3 focus-visible:outline-ring"
+            >
+              Calculer un prix
+              <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+            </Link>
+          </div>
         </NavigationMenu>
       </Container>
     </header>

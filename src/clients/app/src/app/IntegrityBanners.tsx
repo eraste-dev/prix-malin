@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useCalc, usePrices, useStores } from "@/data/storeContext";
+import { useCalc, useStores } from "@/data/storeContext";
 
 /**
  * Stockage abîmé (E14, NFR-09) : on dit clairement ce qui n'a pas pu être relu, sans bloquer.
@@ -8,20 +8,12 @@ import { useCalc, usePrices, useStores } from "@/data/storeContext";
 export function IntegrityBanners() {
   const stores = useStores();
   const draftLost = useCalc((state) => state.integrity.draftLost);
-  const lost = usePrices((state) => state.integrity.lost);
 
   return (
     <>
       {draftLost && (
         <Banner onDismiss={() => stores.calc.getState().dismissIntegrity()}>
-          Votre brouillon n'a pas pu être relu : nous sommes repartis d'un calcul vierge.
-        </Banner>
-      )}
-      {lost > 0 && (
-        <Banner onDismiss={() => stores.prices.getState().dismissIntegrity()}>
-          {lost === 1
-            ? "1 prix n'a pas pu être relu et a été écarté."
-            : `${lost} prix n'ont pas pu être relus et ont été écartés.`}
+          Une partie de vos feuilles n'a pas pu être relue et a été écartée.
         </Banner>
       )}
     </>

@@ -1,9 +1,13 @@
+import { useCalc, useStores } from "@/data/storeContext";
 import { formatToday } from "@/shared/lib/dateLabel";
 import { BEAT } from "@/shared/lib/motion";
 import { Reveal } from "@/shared/layout/Reveal";
+import { SheetTitle } from "./SheetTitle";
 
 /** Bandeau d'ouverture de Calculer : plus court que celui de l'Accueil, la barre du haut transparente dessus. */
 export function CalculerHero() {
+  const stores = useStores();
+  const name = useCalc((state) => state.sheets.find((item) => item.id === state.sheetId)?.nom ?? "");
   return (
     // `z-[25]` : passe devant le rail des étapes (fixe) et sous la barre du haut.
     <header className="relative isolate z-[25] flex min-h-72 items-end overflow-hidden bg-hero pb-8 text-hero-foreground lg:min-h-[22rem] lg:pb-10">
@@ -15,8 +19,9 @@ export function CalculerHero() {
         <Reveal as="p" beat={BEAT.top} data-testid="today" className="text-base text-hero-foreground/80 first-letter:uppercase">
           {formatToday(new Date())}
         </Reveal>
-        <Reveal as="h1" beat={BEAT.title} className="text-4xl leading-tight font-light lg:text-6xl">
-          Calculer un prix
+        <h1 className="sr-only">{name.trim() || "Calculer un prix"}</h1>
+        <Reveal as="div" beat={BEAT.title}>
+          <SheetTitle value={name} onChange={(nom) => stores.calc.getState().renameSheet(nom)} />
         </Reveal>
         <Reveal as="p" beat={BEAT.field1} className="max-w-xl text-lg text-hero-foreground/90">
           Trois nombres suffisent. Vos chiffres restent sur votre téléphone.

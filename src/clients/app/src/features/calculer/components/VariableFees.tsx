@@ -1,11 +1,12 @@
 import { Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/core/amount";
 import type { VariableFeeItem } from "@/core/model";
-import { LINES_ACTIONS, LinesTable } from "@/shared/form/LinesTable";
+import { ADD_BUTTON } from "@/shared/form/AddMenu";
+import { LinesTable } from "@/shared/form/LinesTable";
+import { useBlankLine } from "@/shared/form/useBlankLine";
 import { AmountField } from "@/shared/form/AmountField";
-import { DisclosureToggle, Expand } from "@/shared/layout/Disclosure";
+import { FieldHeader } from "@/shared/layout/Disclosure";
 import { Segmented } from "@/shared/form/Segmented";
 import { TextField } from "@/shared/form/TextField";
 
@@ -22,62 +23,60 @@ interface VariableFeesProps {
   readonly onAdd: () => void;
   readonly onUpdate: (id: string, patch: Partial<Omit<VariableFeeItem, "id">>) => void;
   readonly onRemove: (id: string) => void;
+  readonly onCreate: (line: VariableFeeItem) => void;
 }
 
-/** Frais qui grandissent avec les ventes (transport, commissions, gaz…) : ajoutés au coût direct (RG-26). Repliés par défaut. */
-export function VariableFees({ fees, perSale, focusId, onAdd, onUpdate, onRemove }: VariableFeesProps) {
-  const [open, setOpen] = useState(fees.length > 0);
+/** Frais qui grandissent avec les ventes (transport, commissions, gaz…) : ajoutés au coût direct (RG-26). */
+export function VariableFees({ fees, perSale, focusId, onAdd, onUpdate, onRemove, onCreate }: VariableFeesProps) {
+  const table = useBlankLine<VariableFeeItem>(fees, { label: "", montant: 0, par: "vente" }, onCreate, onUpdate);
 
   return (
     <div className="grid gap-4">
-      <DisclosureToggle
-        expanded={open}
-        collapsedLabel="Ajouter des frais par vente"
-        expandedLabel="Masquer les frais par vente"
-        onToggle={() => setOpen((value) => !value)}
+      <FieldHeader title="Frais par vente" />
+      <p className="text-muted-foreground">
+        Livraison au client, commission… : ce qu'une vente vous coûte en plus du produit. Par mois, le
+        montant est réparti sur vos ventes.
+      </p>
+      <LinesTable
+        label="Frais par vente"
+        tip="« Par mois » : le montant est partagé entre vos ventes du mois."
+        columns={["Frais", "Montant", "Périodicité"]}
+        rows={table.shown.map((fee, index) => {
+          const rank = index + 1;
+          return {
+            key: fee.id,
+            cells: [
+              <TextField id={`fee-label-${fee.id}`} label={`Nom du frais ${rank}`} labelHidden placeholder="ex. Livraison au client" autoFocus={focusId === fee.id} value={fee.label} onChange={(label) => table.update(fee.id, { label })} className="h-11 rounded-lg text-base md:text-base" />,
+              <AmountField id={`fee-amount-${fee.id}`} label={`Montant du frais ${rank}`} labelHidden unit="F" placeholder="0" value={fee.montant === 0 ? null : fee.montant} onChange={(montant) => table.update(fee.id, { montant: montant ?? 0 })} className="h-11 min-w-24 rounded-lg pr-8 text-base md:text-base" />,
+              <Segmented label={`Périodicité du frais ${rank}`} value={fee.par} options={PERIODS} onChange={(par) => table.update(fee.id, { par })} />,
+            ],
+            action: table.isEmpty ? undefined : (
+              <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer le frais ${rank}`} onClick={() => onRemove(fee.id)} className="size-11 rounded-xl">
+            <Trash2 className="size-5" aria-hidden="true" />
+          </Button>
+            ),
+          };
+        })}
       />
-      {open && (
-        <Expand className="grid gap-4">
-          <p className="text-muted-foreground">
-            Transport, commission, gaz… : ce qui dépend du nombre de ventes sans être dans vos achats. Par mois, le
-            montant est réparti sur vos ventes.
-          </p>
-          <LinesTable
-            label="Frais par vente"
-            tip="« Par mois » : le montant est partagé entre vos ventes du mois."
-            columns={["Frais", "Montant", "Périodicité"]}
-            rows={fees.map((fee, index) => {
-              const rank = index + 1;
-              return {
-                key: fee.id,
-                cells: [
-                  <TextField id={`fee-label-${fee.id}`} label={`Nom du frais ${rank}`} labelHidden placeholder="ex. Transport" autoFocus={focusId === fee.id} value={fee.label} onChange={(label) => onUpdate(fee.id, { label })} className="h-11 rounded-lg text-base md:text-base" />,
-                  <AmountField id={`fee-amount-${fee.id}`} label={`Montant du frais ${rank}`} labelHidden unit="F" placeholder="0" value={fee.montant === 0 ? null : fee.montant} onChange={(montant) => onUpdate(fee.id, { montant: montant ?? 0 })} className="h-11 min-w-24 rounded-lg pr-8 text-base md:text-base" />,
-                  <Segmented label={`Périodicité du frais ${rank}`} value={fee.par} options={PERIODS} onChange={(par) => onUpdate(fee.id, { par })} />,
-                ],
-                action: (
-                  <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer le frais ${rank}`} onClick={() => onRemove(fee.id)} className="size-11 rounded-xl">
-                <Trash2 className="size-5" aria-hidden="true" />
-              </Button>
-                ),
-              };
-            })}
-          />
-          <div className={LINES_ACTIONS}>
-            <Button type="button" variant="ghost" onClick={onAdd} className="h-11 w-fit rounded-md px-2 text-base font-normal text-muted-foreground hover:text-foreground">
-              <Plus className="size-4" aria-hidden="true" />
-              Ajouter un frais
-            </Button>
-          </div>
-          {fees.length > 0 && (
-            <p className="flex justify-between gap-4 font-semibold">
-              <span>Frais par vente</span>
-              <span data-testid="fees-per-sale" className="tabular-nums">
-                {formatMoney(perSale)} F
-              </span>
-            </p>
-          )}
-        </Expand>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => {
+          table.keepBlank();
+          onAdd();
+        }}
+        className={ADD_BUTTON}
+      >
+        <Plus className="size-4" aria-hidden="true" />
+        Ajouter un frais
+      </Button>
+      {fees.length > 0 && (
+        <p className="flex justify-between gap-4 font-semibold">
+          <span>Total des frais par vente</span>
+          <span data-testid="fees-per-sale" className="tabular-nums">
+            {formatMoney(perSale)} F
+          </span>
+        </p>
       )}
     </div>
   );

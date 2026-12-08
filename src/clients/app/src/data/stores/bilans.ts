@@ -2,11 +2,10 @@ import { z } from "zod";
 import { persist } from "zustand/middleware";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { analyzeVariance, type VarianceBreakdown } from "@prix-malin/domain";
-import { newId } from "@/core/model";
+import { newId, type Calcul } from "@/core/model";
 import { computeOutcome } from "@/core/outcome";
 import { jsonStorage, type ReadFlags } from "@/data/persist";
 import { STORAGE_KEYS, type StorageAdapter } from "@/data/storage";
-import type { SavedPrice } from "./index";
 
 /*
  * Bilan du mois (RG-22, ADR-0016) : ce qui s'est vraiment passé, rangé à côté de ce qui était prévu.
@@ -32,8 +31,15 @@ export type BilanReel = Bilan["reel"];
 
 const bilansSchema = z.object({ bilans: z.array(z.unknown()).max(MAX_BILANS) });
 
-/** Le prévu d'un prix enregistré ; `null` si son calcul n'aboutit pas ou n'a pas de ventes prévues. */
-export function planOf(price: SavedPrice): BilanPlan | null {
+/** Un produit d'une feuille, avec le calcul tel que le moteur le reçoit. */
+export interface PlannedProduct {
+  readonly id: string;
+  readonly nom: string;
+  readonly calcul: Calcul;
+}
+
+/** Le prévu d'un produit ; `null` si son calcul n'aboutit pas ou n'a pas de ventes prévues. */
+export function planOf(price: PlannedProduct): BilanPlan | null {
   const volume = price.calcul.volume;
   const outcome = computeOutcome(price.calcul);
   if (volume === null || "message" in outcome) return null;
@@ -55,7 +61,7 @@ export function currentMonth(now: Date = new Date()): string {
 export interface BilansState {
   readonly bilans: readonly Bilan[];
   /** Enregistre un bilan ; un mois déjà saisi pour le même prix est remplacé. */
-  readonly record: (price: SavedPrice, mois: string, reel: BilanReel) => Bilan | null;
+  readonly record: (price: PlannedProduct, mois: string, reel: BilanReel) => Bilan | null;
   readonly remove: (id: string) => void;
   readonly restore: (bilan: Bilan, index: number) => void;
   /** Ajoute les bilans absents (import) ; renvoie le nombre ajouté. */

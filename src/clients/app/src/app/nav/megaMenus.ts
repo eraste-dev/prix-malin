@@ -1,4 +1,4 @@
-import { Calculator, Settings, Store, Tag, type LucideIcon } from "lucide-react";
+import { Calculator, Settings, Tag, type LucideIcon } from "lucide-react";
 import type { LandingMedia } from "@/features/accueil/landing/MediaSlot";
 
 /**
@@ -33,11 +33,6 @@ export interface MegaMenu {
 export const MENU_MEDIA: Readonly<Record<string, LandingMedia | undefined>> = {
   "/calculer": { kind: "image", src: "/assets/images/calculatrice.webp", alt: "" },
   "/prix": { kind: "image", src: "/assets/images/comptes.webp", alt: "" },
-  "/activite": {
-    kind: "image",
-    src: "/assets/images/agenda.webp",
-    alt: "",
-  },
 };
 
 export const SERVICES_MENU: MegaMenu = {
@@ -45,8 +40,7 @@ export const SERVICES_MENU: MegaMenu = {
   label: "Services",
   cards: [
     { to: "/calculer", label: "Prix conseillé", description: "Trois nombres suffisent pour votre prix.", Icon: Calculator },
-    { to: "/prix", label: "Mes prix", description: "Retrouvez, dupliquez et comparez vos prix gardés.", Icon: Tag },
-    { to: "/activite", label: "Mon activité", description: "Vos charges une seule fois, et le bilan du mois.", Icon: Store },
+    { to: "/prix", label: "Mes feuilles", description: "Vos produits, leurs charges et le résultat du mois.", Icon: Tag },
   ],
   aside: {
     title: "Bientôt",

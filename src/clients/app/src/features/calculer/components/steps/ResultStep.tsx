@@ -28,12 +28,11 @@ interface ResultStepProps {
   readonly result: OutcomeResult | null;
   /** Message qui guide l'utilisateur quand aucun résultat n'est calculable. */
   readonly message: string;
-  readonly onSave: () => void;
   readonly onShare: () => void;
 }
 
-/** Étape 3 : le prix, son verdict, l'enregistrement/partage et, selon le niveau, les outils de pilotage. */
-export function ResultStep({ status, unlocked, calcul, effective, result, message, onSave, onShare }: ResultStepProps) {
+/** Étape 3 : le prix, son verdict, le partage et, selon le niveau, les outils de pilotage. */
+export function ResultStep({ status, unlocked, calcul, effective, result, message, onShare }: ResultStepProps) {
   const stores = useStores();
   const actions = stores.calc.getState();
   const niveau = useSettings((state) => state.niveau);
@@ -76,10 +75,7 @@ export function ResultStep({ status, unlocked, calcul, effective, result, messag
               </Tip>
               <ResultCard result={result} calcul={effective} />
               <div className="flex flex-wrap gap-2">
-                <Button type="button" onClick={onSave} data-tour="save" className="h-12 rounded-full px-6 text-base">
-                  Enregistrer
-                </Button>
-                <Button type="button" variant="outline" onClick={onShare} className="h-12 rounded-full px-6 text-base">
+                <Button type="button" variant="outline" onClick={onShare} data-tour="save" className="h-12 rounded-full px-6 text-base">
                   Partager
                 </Button>
               </div>

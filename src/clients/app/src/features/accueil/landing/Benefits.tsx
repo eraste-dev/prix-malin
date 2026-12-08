@@ -125,16 +125,16 @@ const BENEFITS: readonly Benefit[] = [
   },
   {
     title: "Un carnet de prix",
-    text: "Gardez chaque prix, dupliquez-le, retrouvez-le quand vous en avez besoin.",
+    text: "Chaque prix est gardé tout seul : retrouvez-le quand vous en avez besoin.",
     visual: <NotebookVisual />,
     to: "/prix",
     className: "bg-card lg:col-span-2",
   },
   {
     title: "Vos charges, une seule fois",
-    text: "Saisissez-les dans Mon activité : elles se répartissent entre vos produits.",
+    text: "Saisies dans la feuille, elles se répartissent entre ses produits.",
     visual: <ChargesVisual />,
-    to: "/activite",
+    to: "/calculer",
     className: "bg-muted lg:col-span-2",
   },
   {

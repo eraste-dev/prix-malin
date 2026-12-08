@@ -1,4 +1,4 @@
-import { BookOpen, Compass, Download, Lock, RotateCcw, Store, Upload } from "lucide-react";
+import { BookOpen, Compass, Download, Lock, RotateCcw, Upload } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -10,10 +10,11 @@ import { SettingsButton, SettingsFile, SettingsGroup, SettingsLink } from "@/fea
 import { ThemeCards } from "@/features/reglages/components/ThemeCards";
 import { WipeDialog } from "@/features/reglages/components/WipeDialog";
 import { CONTENT_VERSION } from "@/shared/content/comprendre";
+import { isStarted } from "@/shared/costs/sheetLabel";
 import { MAX_BACKUP_BYTES, backupFileName, buildBackup, importBackup, type ImportReport } from "@/features/reglages/lib/backup";
 import { LEVELS } from "@/features/reglages/lib/levels";
 import { MAX_VAT_RATE_PCT } from "@/core/model";
-import { usePrices, useSettings, useStores } from "@/data/storeContext";
+import { useCalc, useSettings, useStores } from "@/data/storeContext";
 import { wipeAll } from "@/data/stores/index";
 import { SETTINGS } from "@/shared/lib/motion";
 import { useThemeContext } from "@/shared/theme/themeContext";
@@ -39,7 +40,7 @@ export function ReglagesPage() {
   const stores = useStores();
   const navigate = useNavigate();
   const { theme, choose } = useThemeContext();
-  const prices = usePrices((state) => state.prices);
+  const sheets = useCalc((state) => state.sheets).filter(isStarted);
   const niveau = useSettings((state) => state.niveau);
   const tvaDefaut = useSettings((state) => state.tvaDefaut);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -55,7 +56,7 @@ export function ReglagesPage() {
   });
 
   function exportPrices(): void {
-    const blob = new Blob([buildBackup(prices, new Date(), stores.bilans.getState().bilans)], { type: "application/json" });
+    const blob = new Blob([buildBackup(sheets, new Date(), stores.bilans.getState().bilans)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -125,17 +126,6 @@ export function ReglagesPage() {
           />
         </Block>
 
-        <Block title="Mon activité">
-          <SettingsGroup>
-            <SettingsLink
-              to="/activite"
-              icon={Store}
-              label="Mon activité"
-              detail="Vos charges, réparties entre vos produits"
-            />
-          </SettingsGroup>
-        </Block>
-
         <Block title="Présentation et aides">
           <SettingsGroup>
             <SettingsLink to="/exemple" icon={Compass} label="Visite guidée" detail="Un exemple pas à pas, avec le bissap" />
@@ -151,16 +141,16 @@ export function ReglagesPage() {
 
         <Block title="Sauvegarde">
           <p className="text-muted-foreground">
-            Gardez une copie de vos prix dans un fichier. Il reste sur votre téléphone : l'application ne l'envoie nulle
+            Gardez une copie de vos feuilles dans un fichier. Il reste sur votre téléphone : l'application ne l'envoie nulle
             part.
           </p>
           <SettingsGroup>
             <SettingsButton
               onClick={exportPrices}
-              disabled={prices.length === 0}
+              disabled={sheets.length === 0}
               icon={Download}
-              label="Exporter mes prix"
-              detail={prices.length === 0 ? "Aucun prix pour l'instant" : plural(prices.length, "prix", "prix")}
+              label="Exporter mes feuilles"
+              detail={sheets.length === 0 ? "Aucune feuille pour l'instant" : plural(sheets.length, "feuille", "feuilles")}
             />
             <SettingsFile
               accept="application/json,.json"

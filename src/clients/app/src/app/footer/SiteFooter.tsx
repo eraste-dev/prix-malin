@@ -28,8 +28,7 @@ const COLUMNS: readonly FooterColumn[] = [
     title: "Outils",
     links: [
       { to: "/calculer", label: "Nouveau calcul" },
-      { to: "/prix", label: "Mes prix enregistrés" },
-      { to: "/activite", label: "Charges partagées" },
+      { to: "/prix", label: "Toutes mes feuilles" },
     ],
   },
   {

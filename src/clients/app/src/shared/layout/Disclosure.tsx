@@ -85,7 +85,7 @@ export function Expand({ children, className }: { readonly children: ReactNode; 
 }
 
 /** En-tête d'un champ détaillé : le titre à gauche, l'icône d'aide à droite (comme dans `AmountField`). */
-export function FieldHeader({ title, help }: { readonly title: string; readonly help: ReactNode }) {
+export function FieldHeader({ title, help }: { readonly title: string; readonly help?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <p className="text-base font-semibold">{title}</p>

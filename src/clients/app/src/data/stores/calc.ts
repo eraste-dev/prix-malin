@@ -4,7 +4,6 @@ import { createStore, type StoreApi } from "zustand/vanilla";
 import type { ActivityId } from "@/core/activity";
 import {
   applyType,
-  calculSchema,
   MAX_VAT_RATE_PCT,
   newCalcul,
   newId,
@@ -17,46 +16,70 @@ import {
   type VariableFeeItem,
 } from "@/core/model";
 import { convertProjection } from "@/core/projection";
+import { sheetSchema, type Sheet } from "@/core/sheet";
+import { LEGACY_KEYS, readLegacySheets } from "@/data/legacy";
 import { jsonStorage, type ReadFlags } from "@/data/persist";
 import { STORAGE_KEYS, type StorageAdapter } from "@/data/storage";
 import { clamp, nowIso, PERSIST_VERSION } from "./common";
 
-/* ------------------------------------------------------------------ brouillon */
+/* ------------------------------------------------------------------ feuilles */
 
-/** Un produit en cours de saisie : son calcul et, le cas échéant, le prix enregistré dont il vient. */
-export interface Draft {
+export interface RemovedProduct {
+  readonly sheetId: string;
   readonly calcul: Calcul;
-  readonly linkedPriceId: string | null;
+  readonly index: number;
 }
 
-export interface RemovedDraft {
-  readonly draft: Draft;
+export interface RemovedSheet {
+  readonly sheet: Sheet;
   readonly index: number;
 }
 
 /** Rien n'a été saisi : ce produit peut être réutilisé au lieu d'en ouvrir un autre. */
-const isBlank = ({ calcul: c, linkedPriceId }: Draft): boolean =>
-  linkedPriceId === null &&
+const isBlank = (c: Calcul): boolean =>
   c.nom.trim() === "" &&
-  [c.coutDirect.total, c.chargesFixes.total, c.volume, c.concurrent, c.prixActuel].every((value) => value === null) &&
-  [c.coutDirect.lignes, c.chargesFixes.lignes, c.matieres, c.fraisVariables].every((lines) => lines.length === 0);
+  [c.coutDirect.total, c.volume, c.concurrent, c.prixActuel].every((value) => value === null) &&
+  [c.coutDirect.lignes, c.matieres, c.fraisVariables].every((lines) => lines.length === 0);
+
+const isBlankSheet = (sheet: Sheet): boolean =>
+  sheet.nom.trim() === "" && sheet.charges.length === 0 && sheet.produits.every(isBlank);
+
+function newSheet(calcul: Calcul = newCalcul()): Sheet {
+  return { id: newId(), nom: "", charges: [], percents: {}, produits: [calcul] };
+}
 
 export interface CalcState {
-  /** Tous les produits en cours, dans l'ordre d'ouverture ; celui affiché est aussi dans `calcul`. */
-  readonly drafts: readonly Draft[];
-  /** Ouvre un produit vierge (ou réutilise celui affiché s'il l'est encore). */
+  /** Toutes les feuilles, enregistrées automatiquement (ADR-0019). */
+  readonly sheets: readonly Sheet[];
+  /** La feuille ouverte. */
+  readonly sheetId: string;
+  /** Le produit affiché, dans la feuille ouverte. */
+  readonly calcul: Calcul;
+  /** Des données stockées étaient abîmées. */
+  readonly integrity: { readonly draftLost: boolean };
+  /** Ajoute un produit à la feuille ouverte (ou réutilise celui affiché s'il est vierge). */
   readonly add: () => void;
   readonly select: (calculId: string) => void;
-  /** Retire un produit en cours ; le dernier est remplacé par un produit vierge. */
-  readonly remove: (calculId: string) => RemovedDraft | null;
-  readonly restore: (removed: RemovedDraft) => void;
-  /** Le prix enregistré a été supprimé : plus aucun produit en cours ne s'y rattache. */
-  readonly unlink: (priceId: string) => void;
-  readonly calcul: Calcul;
-  /** Le prix enregistré dont ce brouillon est la version en cours d'édition (« Mettre à jour »), ou `null`. */
-  readonly linkedPriceId: string | null;
-  /** Le brouillon stocké était abîmé : on est reparti d'un calcul vierge. */
-  readonly integrity: { readonly draftLost: boolean };
+  /** Retire un produit ; le dernier d'une feuille est remplacé par un produit vierge. */
+  readonly remove: (calculId: string) => RemovedProduct | null;
+  readonly restore: (removed: RemovedProduct) => void;
+  /** Ouvre une feuille neuve (ou reste sur la feuille ouverte si elle est vierge). */
+  readonly addSheet: () => void;
+  readonly openSheet: (sheetId: string) => void;
+  readonly renameSheet: (nom: string) => void;
+  readonly removeSheet: (sheetId: string) => RemovedSheet | null;
+  readonly restoreSheet: (removed: RemovedSheet) => void;
+  /** Ajoute les feuilles dont aucun produit n'existe déjà (import) ; renvoie le nombre ajouté. */
+  readonly mergeSheets: (incoming: readonly Sheet[]) => number;
+  /** Charges du mois de la feuille ouverte. */
+  readonly addCharge: (line?: Partial<Omit<ChargeLineItem, "id">>) => string;
+  readonly updateCharge: (id: string, patch: Partial<Omit<ChargeLineItem, "id">>) => void;
+  readonly removeCharge: (id: string) => void;
+  /** Coche ou décoche une charge courante ; renvoie l'identifiant de la ligne ajoutée, ou `null`. */
+  readonly toggleCharge: (label: string) => string | null;
+  readonly restoreCharge: (sheetId: string, line: ChargeLineItem, index: number) => void;
+  /** Fixe à la main la part d'un produit, en % ; `null` revient au prorata des ventes. */
+  readonly setPercent: (calculId: string, percent: number | null) => void;
   readonly setType: (type: ActivityId) => void;
   readonly setNom: (nom: string) => void;
   readonly setUnite: (unite: string) => void;
@@ -67,15 +90,6 @@ export interface CalcState {
   readonly addCostLine: (line?: Partial<Omit<CostLineItem, "id">>) => string;
   readonly updateCostLine: (id: string, patch: Partial<Omit<CostLineItem, "id">>) => void;
   readonly removeCostLine: (id: string) => void;
-  readonly setChargesMode: (mode: InputMode) => void;
-  readonly setChargesTotal: (total: number | null) => void;
-  readonly addChargeLine: (line?: Partial<Omit<ChargeLineItem, "id">>) => string;
-  readonly updateChargeLine: (id: string, patch: Partial<Omit<ChargeLineItem, "id">>) => void;
-  readonly removeChargeLine: (id: string) => void;
-  /** Coche ou décoche une charge courante (pastille) ; renvoie l'identifiant de la ligne ajoutée, ou `null`. */
-  readonly toggleChargePreset: (label: string) => string | null;
-  /** D'où viennent les charges : saisies pour ce produit, ou partagées dans « Mon activité » (E10). */
-  readonly setChargesSource: (source: Calcul["chargesFixes"]["source"]) => void;
   readonly setProjectionMode: (mode: Calcul["projection"]["mode"]) => void;
   /** Règle un mois (0 à 11) : entier ≥ 0 ; en % jusqu'à 1 000. */
   readonly setProjectionValue: (month: number, value: number) => void;
@@ -100,19 +114,21 @@ export interface CalcState {
   readonly setConcurrent: (price: number | null) => void;
   readonly setPrixActuel: (price: number | null) => void;
   readonly setModeResultat: (mode: ResultMode) => void;
+  /** Efface toutes les feuilles, y compris les anciennes données. */
   readonly reset: () => void;
-  readonly load: (calcul: Calcul, linkedPriceId?: string | null) => void;
-  readonly linkTo: (priceId: string | null) => void;
+  /** Ouvre ce calcul dans sa propre feuille, avec ses charges (exemple guidé). */
+  readonly load: (calcul: Calcul) => void;
   readonly dismissIntegrity: () => void;
 }
 
-interface DraftData extends Draft {
-  readonly drafts: readonly Draft[];
+interface SheetsData {
+  readonly sheets: readonly Sheet[];
+  readonly sheetId: string;
+  readonly calculId: string;
 }
 
 export type RemovedLine =
   | { readonly kind: "cost"; readonly item: CostLineItem }
-  | { readonly kind: "charge"; readonly item: ChargeLineItem }
   | { readonly kind: "material"; readonly item: MaterialItem }
   | { readonly kind: "fee"; readonly item: VariableFeeItem };
 
@@ -125,8 +141,6 @@ function withLine(c: Calcul, line: RemovedLine, index: number): Calcul {
   switch (line.kind) {
     case "cost":
       return { ...c, coutDirect: { ...c.coutDirect, lignes: insertAt(c.coutDirect.lignes, line.item, index) } };
-    case "charge":
-      return { ...c, chargesFixes: { ...c.chargesFixes, lignes: insertAt(c.chargesFixes.lignes, line.item, index) } };
     case "material":
       return { ...c, matieres: insertAt(c.matieres, line.item, index) };
     case "fee":
@@ -134,24 +148,25 @@ function withLine(c: Calcul, line: RemovedLine, index: number): Calcul {
   }
 }
 
-/** Remplace dans la liste le produit affiché (`activeId`) par sa nouvelle version. */
-const withActive = (state: DraftData, next: Draft, activeId = state.calcul.id): DraftData => ({
-  ...next,
-  drafts: state.drafts.map((draft) => (draft.calcul.id === activeId ? next : draft)),
-});
+/** La feuille ouverte et son produit affiché ; `null` s'il n'y a aucune feuille. */
+function view(sheets: readonly Sheet[], sheetId?: string, calculId?: string) {
+  const sheet = sheets.find((item) => item.id === sheetId) ?? sheets[0];
+  const calcul = sheet?.produits.find((item) => item.id === calculId) ?? sheet?.produits[0];
+  return sheet === undefined || calcul === undefined ? null : { sheets, sheetId: sheet.id, calcul };
+}
 
-const show = ({ calcul, linkedPriceId }: Draft) => ({ calcul, linkedPriceId });
+function fresh(calcul?: Calcul) {
+  const sheet = newSheet(calcul);
+  return { sheets: [sheet], sheetId: sheet.id, calcul: sheet.produits[0]! };
+}
 
-/** Relit la liste stockée ; les entrées illisibles sont écartées, le produit affiché y figure toujours. */
-function readDrafts(raw: unknown, active: Draft): readonly Draft[] {
-  const stored = Array.isArray(raw) ? (raw as readonly { calcul?: unknown; linkedPriceId?: unknown }[]) : [];
-  const drafts = stored.flatMap((entry) => {
-    const parsed = calculSchema.safeParse(entry?.calcul);
-    if (!parsed.success) return [];
-    return [{ calcul: parsed.data, linkedPriceId: typeof entry.linkedPriceId === "string" ? entry.linkedPriceId : null }];
-  });
-  if (!drafts.some((draft) => draft.calcul.id === active.calcul.id)) return [active, ...drafts];
-  return drafts.map((draft) => (draft.calcul.id === active.calcul.id ? active : draft));
+const mapSheet = (sheets: readonly Sheet[], id: string, change: (sheet: Sheet) => Sheet): readonly Sheet[] =>
+  sheets.map((sheet) => (sheet.id === id ? change(sheet) : sheet));
+
+/** Remplace ou ajoute `next` à la place de la feuille ouverte quand elle est vierge. */
+function withSheet(sheets: readonly Sheet[], openId: string, next: Sheet): readonly Sheet[] {
+  const kept = sheets.filter((sheet) => !(sheet.id === openId && isBlankSheet(sheet)));
+  return [next, ...kept];
 }
 
 const sumLines = <T>(lines: readonly T[], value: (line: T) => number): number | null =>
@@ -160,27 +175,30 @@ const sumLines = <T>(lines: readonly T[], value: (line: T) => number): number | 
 export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
   const flags: ReadFlags = { unreadable: false };
   return createStore<CalcState>()(
-    persist<CalcState, [], [], DraftData>(
+    persist<CalcState, [], [], SheetsData>(
       (set, get) => {
-        const edit = (change: (calcul: Calcul) => Calcul): void => {
-          set((state) => withActive(state, { calcul: { ...change(state.calcul), modifieLe: nowIso() }, linkedPriceId: state.linkedPriceId }));
-        };
-
-        /** Modifie un produit en cours, affiché ou non. */
+        /** Modifie un produit, affiché ou non. */
         const editDraft = (calculId: string, change: (calcul: Calcul) => Calcul): void => {
           set((state) => {
-            const apply = (draft: Draft): Draft =>
-              draft.calcul.id === calculId ? { ...draft, calcul: { ...change(draft.calcul), modifieLe: nowIso() } } : draft;
-            const active = apply({ calcul: state.calcul, linkedPriceId: state.linkedPriceId });
-            return { ...active, drafts: state.drafts.map(apply) };
+            const apply = (calcul: Calcul): Calcul =>
+              calcul.id === calculId ? { ...change(calcul), modifieLe: nowIso() } : calcul;
+            return {
+              calcul: apply(state.calcul),
+              sheets: state.sheets.map((sheet) =>
+                sheet.produits.some((item) => item.id === calculId) ? { ...sheet, produits: sheet.produits.map(apply) } : sheet,
+              ),
+            };
           });
         };
+        const edit = (change: (calcul: Calcul) => Calcul): void => editDraft(get().calcul.id, change);
+        const editSheet = (change: (sheet: Sheet) => Sheet, id = get().sheetId): void => {
+          set((state) => ({ sheets: mapSheet(state.sheets, id, change) }));
+        };
 
-        const first: Draft = { calcul: newCalcul(), linkedPriceId: null };
+        const legacy = readLegacySheets(adapter);
 
         return {
-          ...first,
-          drafts: [first],
+          ...(view(legacy) ?? fresh()),
           integrity: { draftLost: false },
           setType: (type) => edit((c) => applyType(c, type)),
           setNom: (nom) => edit((c) => ({ ...c, nom: nom.slice(0, 80) })),
@@ -226,50 +244,32 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
               coutDirect: { ...c.coutDirect, lignes: c.coutDirect.lignes.filter((line) => line.id !== id) },
             })),
 
-          setChargesMode: (mode) =>
-            edit((c) => {
-              const { chargesFixes } = c;
-              if (chargesFixes.mode === mode) return c;
-              if (mode === "detail") {
-                const fromTotal: ChargeLineItem[] =
-                  chargesFixes.lignes.length === 0 && chargesFixes.total !== null
-                    ? [{ id: newId(), label: "Autres charges", amount: chargesFixes.total }]
-                    : [...chargesFixes.lignes];
-                return { ...c, chargesFixes: { ...chargesFixes, mode, lignes: fromTotal } };
-              }
-              const total = sumLines(chargesFixes.lignes, (line) => line.amount);
-              return { ...c, chargesFixes: { ...chargesFixes, mode, total: total ?? chargesFixes.total } };
-            }),
-          setChargesTotal: (total) => edit((c) => ({ ...c, chargesFixes: { ...c.chargesFixes, total } })),
-          addChargeLine: (line = {}) => {
+          addCharge: (line = {}) => {
             const id = newId();
             const item: ChargeLineItem = { id, label: "", amount: 0, ...line };
-            edit((c) => ({ ...c, chargesFixes: { ...c.chargesFixes, lignes: [...c.chargesFixes.lignes, item] } }));
+            editSheet((sheet) => ({ ...sheet, charges: [...sheet.charges, item] }));
             return id;
           },
-          updateChargeLine: (id, patch) =>
-            edit((c) => ({
-              ...c,
-              chargesFixes: {
-                ...c.chargesFixes,
-                lignes: c.chargesFixes.lignes.map((line) => (line.id === id ? { ...line, ...patch } : line)),
-              },
-            })),
-          removeChargeLine: (id) =>
-            edit((c) => ({
-              ...c,
-              chargesFixes: { ...c.chargesFixes, lignes: c.chargesFixes.lignes.filter((line) => line.id !== id) },
-            })),
-
-          toggleChargePreset: (label) => {
-            const existing = get().calcul.chargesFixes.lignes.find((line) => line.label === label);
+          updateCharge: (id, patch) =>
+            editSheet((sheet) => ({ ...sheet, charges: sheet.charges.map((line) => (line.id === id ? { ...line, ...patch } : line)) })),
+          removeCharge: (id) => editSheet((sheet) => ({ ...sheet, charges: sheet.charges.filter((line) => line.id !== id) })),
+          toggleCharge: (label) => {
+            const { sheets, sheetId } = get();
+            const existing = sheets.find((sheet) => sheet.id === sheetId)?.charges.find((line) => line.label === label);
             if (existing !== undefined) {
-              get().removeChargeLine(existing.id);
+              get().removeCharge(existing.id);
               return null;
             }
-            return get().addChargeLine({ label, amount: 0 });
+            return get().addCharge({ label, amount: 0 });
           },
-          setChargesSource: (source) => edit((c) => ({ ...c, chargesFixes: { ...c.chargesFixes, source } })),
+          restoreCharge: (sheetId, line, index) =>
+            editSheet((sheet) => ({ ...sheet, charges: insertAt(sheet.charges, line, index) }), sheetId),
+          setPercent: (calculId, percent) =>
+            editSheet((sheet) => {
+              const others = Object.entries(sheet.percents).filter(([id]) => id !== calculId);
+              const own = percent === null || !Number.isFinite(percent) ? [] : [[calculId, clamp(percent, 0, 100)] as const];
+              return { ...sheet, percents: Object.fromEntries([...others, ...own]) };
+            }),
           setProjectionMode: (mode) => edit((c) => ({ ...c, projection: convertProjection(c, mode) })),
           setProjectionValue: (month, value) =>
             edit((c) => {
@@ -332,72 +332,110 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
           setModeResultat: (modeResultat) => edit((c) => ({ ...c, modeResultat })),
 
           reset: () => {
-            const blank: Draft = { calcul: newCalcul(get().calcul.type), linkedPriceId: null };
-            set({ ...blank, drafts: [blank] });
+            for (const key of LEGACY_KEYS) adapter.removeItem(key);
+            set(fresh(newCalcul(get().calcul.type)));
           },
-          add: () =>
-            set((state) => {
-              const blank: Draft = { calcul: newCalcul(state.calcul.type), linkedPriceId: null };
-              return isBlank(state) ? withActive(state, blank) : { ...blank, drafts: [...state.drafts, blank] };
-            }),
-          load: (calcul, linkedPriceId = null) =>
-            set((state) => {
-              // Ce prix est déjà ouvert : on y revient sans écraser ce qui y a été saisi depuis.
-              const open = linkedPriceId === null ? undefined : state.drafts.find((d) => d.linkedPriceId === linkedPriceId);
-              if (open !== undefined) return show(open);
-              const next: Draft = { calcul, linkedPriceId };
-              if (state.drafts.some((d) => d.calcul.id === calcul.id)) return withActive(state, next, calcul.id);
-              return isBlank(state) ? withActive(state, next) : { ...next, drafts: [...state.drafts, next] };
-            }),
+          add: () => {
+            const { calcul, sheetId } = get();
+            const blank = newCalcul(calcul.type);
+            editSheet((sheet) => ({ ...sheet, produits: [...sheet.produits, blank] }), sheetId);
+            set({ calcul: blank });
+          },
           select: (calculId) =>
             set((state) => {
-              const draft = state.drafts.find((d) => d.calcul.id === calculId);
-              return draft === undefined ? state : show(draft);
+              const sheet = state.sheets.find((item) => item.produits.some((product) => product.id === calculId));
+              return sheet === undefined ? state : (view(state.sheets, sheet.id, calculId) ?? state);
             }),
           remove: (calculId) => {
-            const { drafts, calcul } = get();
-            const index = drafts.findIndex((d) => d.calcul.id === calculId);
-            const draft = drafts[index];
-            if (draft === undefined) return null;
-            const left = drafts.filter((d) => d !== draft);
-            const rest = left.length > 0 ? left : [{ calcul: newCalcul(calcul.type), linkedPriceId: null }];
-            const neighbour = rest[Math.min(index, rest.length - 1)];
-            set(calculId === calcul.id && neighbour !== undefined ? { ...show(neighbour), drafts: rest } : { drafts: rest });
-            return { draft, index };
+            const { sheets, sheetId, calcul } = get();
+            const sheet = sheets.find((item) => item.id === sheetId);
+            const index = sheet?.produits.findIndex((item) => item.id === calculId) ?? -1;
+            const removed = sheet?.produits[index];
+            if (sheet === undefined || removed === undefined) return null;
+            const left = sheet.produits.filter((item) => item !== removed);
+            const produits = left.length > 0 ? left : [newCalcul(calcul.type)];
+            const neighbour = produits[Math.min(index, produits.length - 1)]!;
+            set({
+              sheets: mapSheet(sheets, sheetId, (item) => ({ ...item, produits })),
+              calcul: calculId === calcul.id ? neighbour : calcul,
+            });
+            return { sheetId, calcul: removed, index };
           },
-          restore: ({ draft, index }) =>
+          restore: (removed) =>
             set((state) => {
-              if (state.drafts.some((d) => d.calcul.id === draft.calcul.id)) return state;
-              // Le produit vierge posé à la place du dernier retiré disparaît au retour de celui-ci.
-              const kept = state.drafts.length === 1 && isBlank(state) ? [] : state.drafts;
-              const at = clamp(index, 0, kept.length);
-              return { ...show(draft), drafts: [...kept.slice(0, at), draft, ...kept.slice(at)] };
+              const sheets = mapSheet(state.sheets, removed.sheetId, (sheet) => {
+                // Le produit vierge posé à la place du dernier retiré disparaît au retour de celui-ci.
+                const kept = sheet.produits.length === 1 && isBlank(sheet.produits[0]!) ? [] : sheet.produits;
+                return { ...sheet, produits: insertAt(kept, removed.calcul, clamp(removed.index, 0, kept.length)) };
+              });
+              return view(sheets, removed.sheetId, removed.calcul.id) ?? state;
             }),
-          linkTo: (linkedPriceId) => set((state) => withActive(state, { calcul: state.calcul, linkedPriceId })),
-          unlink: (priceId) =>
+          addSheet: () => {
+            const { sheets, sheetId, calcul } = get();
+            const open = sheets.find((sheet) => sheet.id === sheetId);
+            if (open !== undefined && isBlankSheet(open)) return;
+            const sheet = newSheet(newCalcul(calcul.type));
+            set({ sheets: [sheet, ...sheets], sheetId: sheet.id, calcul: sheet.produits[0]! });
+          },
+          openSheet: (id) => set((state) => view(state.sheets, id) ?? state),
+          renameSheet: (nom) => editSheet((sheet) => ({ ...sheet, nom: nom.slice(0, 80) })),
+          removeSheet: (id) => {
+            const { sheets, sheetId, calcul } = get();
+            const index = sheets.findIndex((sheet) => sheet.id === id);
+            const sheet = sheets[index];
+            if (sheet === undefined) return null;
+            const left = sheets.filter((item) => item !== sheet);
+            const next = left.length === 0 ? fresh() : view(left, sheetId, calcul.id);
+            if (next !== null) set(next);
+            return { sheet, index };
+          },
+          restoreSheet: ({ sheet, index }) =>
             set((state) => {
-              const free = <T extends Draft>(d: T): T => (d.linkedPriceId === priceId ? { ...d, linkedPriceId: null } : d);
-              return { linkedPriceId: free(state).linkedPriceId, drafts: state.drafts.map(free) };
+              const kept = state.sheets.length === 1 && isBlankSheet(state.sheets[0]!) ? [] : state.sheets;
+              return view(insertAt(kept, sheet, index), sheet.id) ?? state;
             }),
+          mergeSheets: (incoming) => {
+            const { sheets } = get();
+            const known = new Set(sheets.flatMap((sheet) => sheet.produits.map((product) => product.id)));
+            const added = incoming.filter((sheet) => sheet.produits.every((product) => !known.has(product.id)));
+            if (added.length === 0) return 0;
+            const kept = sheets.filter((sheet) => !isBlankSheet(sheet));
+            const next = view([...added, ...kept], get().sheetId, get().calcul.id);
+            if (next !== null) set(next);
+            return added.length;
+          },
+          load: (calcul) => {
+            const { chargesFixes } = calcul;
+            const charges =
+              chargesFixes.mode === "detail"
+                ? chargesFixes.lignes
+                : chargesFixes.total === null
+                  ? []
+                  : [{ id: newId(), label: "Autres charges", amount: chargesFixes.total }];
+            const sheet: Sheet = { ...newSheet(calcul), nom: calcul.nom, charges };
+            set((state) => ({ sheets: withSheet(state.sheets, state.sheetId, sheet), sheetId: sheet.id, calcul }));
+          },
           dismissIntegrity: () => set({ integrity: { draftLost: false } }),
         };
       },
       {
-        name: STORAGE_KEYS.draft,
+        name: STORAGE_KEYS.sheets,
         version: PERSIST_VERSION,
-        storage: jsonStorage<DraftData>(adapter, flags),
-        partialize: (state) => ({ calcul: state.calcul, linkedPriceId: state.linkedPriceId, drafts: state.drafts }),
-        migrate: (persisted) => persisted as DraftData,
+        storage: jsonStorage<SheetsData>(adapter, flags),
+        partialize: (state) => ({ sheets: state.sheets, sheetId: state.sheetId, calculId: state.calcul.id }),
+        migrate: (persisted) => persisted as SheetsData,
         merge: (persisted, current) => {
           if (persisted === undefined || persisted === null) {
             return flags.unreadable ? { ...current, integrity: { draftLost: true } } : current;
           }
-          const stored = persisted as { calcul?: unknown; linkedPriceId?: unknown; drafts?: unknown };
-          const parsed = calculSchema.safeParse(stored.calcul);
-          if (!parsed.success) return { ...current, integrity: { draftLost: true } };
-          const link = typeof stored.linkedPriceId === "string" ? stored.linkedPriceId : null;
-          const active: Draft = { calcul: parsed.data, linkedPriceId: link };
-          return { ...current, ...active, drafts: readDrafts(stored.drafts, active) };
+          const stored = persisted as { sheets?: unknown; sheetId?: string; calculId?: string };
+          const entries = Array.isArray(stored.sheets) ? stored.sheets : [];
+          const sheets = entries.flatMap((entry) => {
+            const parsed = sheetSchema.safeParse(entry);
+            return parsed.success ? [parsed.data] : [];
+          });
+          const integrity = { draftLost: sheets.length < entries.length || entries.length === 0 };
+          return { ...current, ...(view(sheets, stored.sheetId, stored.calculId) ?? fresh()), integrity };
         },
       },
     ),

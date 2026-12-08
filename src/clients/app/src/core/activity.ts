@@ -14,6 +14,16 @@ export interface Activity {
   readonly feePct: number;
   /** Pas de l'arrondi supérieur, en F (RG-06). */
   readonly roundingStep: number;
+  /** Les mots du métier : libellés et exemples des champs, selon ce qu'on vend. */
+  readonly words: {
+    readonly nameExample: string;
+    readonly unitLabel: string;
+    readonly unitExample: string;
+    readonly volumeLabel: string;
+    readonly volumeExample: string;
+    readonly costTitle: string;
+    readonly costExample: string;
+  };
 }
 
 export const ACTIVITIES: readonly Activity[] = [
@@ -22,30 +32,57 @@ export const ACTIVITIES: readonly Activity[] = [
     label: "Achat-revente",
     example: "J'achète pour revendre",
     unit: "pièce",
-    costSuggestions: ["Transport", "Emballage", "Pertes"],
+    costSuggestions: ["Prix d'achat", "Emballage", "Pertes"],
     marginPct: 20,
     feePct: 1,
     roundingStep: 500,
+    words: {
+      nameExample: "Sac de riz 5 kg",
+      unitLabel: "Vendu par",
+      unitExample: "sac",
+      volumeLabel: "Ventes par mois",
+      volumeExample: "100",
+      costTitle: "Coûts directs par unité",
+      costExample: "Prix d'achat",
+    },
   },
   {
     id: "making",
     label: "Je fabrique",
     example: "Je prépare ce que je vends",
     unit: "unité",
-    costSuggestions: ["Matières premières", "Emballage", "Transport", "Pertes"],
+    costSuggestions: ["Matières premières", "Emballage", "Pertes"],
     marginPct: 25,
     feePct: 1,
     roundingStep: 25,
+    words: {
+      nameExample: "Jus de bissap",
+      unitLabel: "Vendu par",
+      unitExample: "bouteille",
+      volumeLabel: "Ventes par mois",
+      volumeExample: "2 000",
+      costTitle: "Coûts directs par unité",
+      costExample: "Matières premières",
+    },
   },
   {
     id: "service",
     label: "Prestation",
-    example: "Je vends mon temps ou un service",
+    example: "Je vends un service",
     unit: "prestation",
     costSuggestions: ["Déplacement", "Matériel", "Pertes"],
     marginPct: 30,
     feePct: 0,
     roundingStep: 500,
+    words: {
+      nameExample: "Tresses à domicile",
+      unitLabel: "Facturé par",
+      unitExample: "séance, heure",
+      volumeLabel: "Prestations par mois",
+      volumeExample: "40",
+      costTitle: "Coûts par prestation",
+      costExample: "Produits utilisés",
+    },
   },
 ];
 

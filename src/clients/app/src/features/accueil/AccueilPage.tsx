@@ -2,9 +2,10 @@ import { useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import { findActivity } from "@/core/activity";
 import { chargesTotalOf, directTotalOf } from "@/core/model";
-import { useCalc, usePrices, useStores } from "@/data/storeContext";
-import type { SavedPrice } from "@/data/stores/index";
-import { PriceCarousel } from "@/features/accueil/components/PriceCarousel";
+import { computeOutcome } from "@/core/outcome";
+import { productInSheet } from "@/shared/costs/sheet";
+import { useCalc, useStores } from "@/data/storeContext";
+import { PriceCarousel, type CarouselItem } from "@/features/accueil/components/PriceCarousel";
 import { ResumeCard } from "@/features/accueil/components/ResumeCard";
 import { TipCarousel } from "@/features/accueil/components/TipCarousel";
 import { Benefits } from "@/features/accueil/landing/Benefits";
@@ -30,11 +31,23 @@ export function AccueilPage() {
   const stores = useStores();
   const navigate = useNavigate();
   const calcul = useCalc((state) => state.calcul);
-  const prices = usePrices((state) => state.prices);
-  const latest = prices.slice(0, LAST_PRICES_COUNT);
+  const sheets = useCalc((state) => state.sheets);
+  const sheet = useCalc((state) => state.sheets.find((item) => item.id === state.sheetId)!);
+  const latest = useMemo<readonly CarouselItem[]>(
+    () =>
+      sheets
+        .flatMap((one) => one.produits.map((product) => ({ one, product })))
+        .sort((a, b) => b.product.modifieLe.localeCompare(a.product.modifieLe))
+        .flatMap(({ one, product }) => {
+          const outcome = computeOutcome({ ...productInSheet(one, product), modeResultat: "conseille" });
+          return "data" in outcome ? [{ id: product.id, nom: product.nom, price: outcome.data.customerPrice, type: product.type }] : [];
+        })
+        .slice(0, LAST_PRICES_COUNT),
+    [sheets],
+  );
   const tips = useMemo(() => tipsFrom(new Date()), []);
 
-  const filled = [directTotalOf(calcul), chargesTotalOf(calcul), calcul.volume].filter((value) => value !== null).length;
+  const filled = [directTotalOf(calcul), chargesTotalOf(productInSheet(sheet, calcul)), calcul.volume].filter((value) => value !== null).length;
   const started = filled > 0 || calcul.nom.trim() !== "";
 
   const pageRef = useRef<HTMLDivElement>(null);
@@ -42,19 +55,19 @@ export function AccueilPage() {
 
   function startNew(testOwnPrice: boolean): void {
     const draft = stores.calc.getState();
-    draft.add();
+    draft.addSheet();
     if (testOwnPrice) draft.setModeResultat("monPrix");
     void navigate("/calculer");
   }
 
-  function openPrice(price: SavedPrice): void {
-    stores.calc.getState().load(price.calcul, price.id);
+  function openPrice(price: CarouselItem): void {
+    stores.calc.getState().select(price.id);
   }
 
   return (
     <div ref={pageRef}>
       <Hero
-        lastPrice={latest[0]?.prixConseille ?? null}
+        lastPrice={latest[0]?.price ?? null}
         onStart={startNew}
         resume={
           started ? (

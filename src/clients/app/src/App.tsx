@@ -8,7 +8,6 @@ import { RouteEffects } from "@/app/RouteEffects";
 import { PwaStatus } from "@/app/PwaStatus";
 import { AppErrorBoundary } from "@/app/AppErrorBoundary";
 import { AccueilPage } from "@/features/accueil/AccueilPage";
-import { ActivitePage } from "@/features/activite/ActivitePage";
 import { CalculerPage } from "@/features/calculer/CalculerPage";
 import { ComprendrePage } from "@/features/comprendre/ComprendrePage";
 import { ExamplePage } from "@/features/calculer/example/ExamplePage";
@@ -50,7 +49,7 @@ function Layout() {
             ? "grid grid-cols-[minmax(0,1fr)] content-start"
             : "mx-auto grid grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-6 lg:pt-24",
             hasFooter ? (isHome ? "pb-0" : "pb-12") : !fullBleed && "pb-32 lg:pb-16",
-          !fullBleed && "max-w-xl md:max-w-2xl lg:max-w-3xl",
+          !fullBleed && (pathname === "/prix" ? "w-full max-w-xl md:max-w-3xl lg:max-w-[1200px]" : "max-w-xl md:max-w-2xl lg:max-w-3xl"),
         )}
       >
         {fullBleed ? (
@@ -67,7 +66,7 @@ function Layout() {
       <AppNav />
       <RouteEffects />
       <PwaStatus />
-      {/* Messages d'état discrets (« Prix enregistré »), 16 px comme le reste (NFR-07). */}
+      {/* Messages d'état discrets (« Annuler »), 16 px comme le reste (NFR-07). */}
       <Toaster position="top-center" theme={effective} toastOptions={{ style: { fontSize: "1rem" } }} />
     </>
   );
@@ -82,7 +81,7 @@ function AppRoutes() {
         <Route path="calculer" element={<CalculerPage hero />} />
         <Route path="exemple" element={<ExamplePage />} />
         <Route path="prix" element={<MesPrixPage />} />
-        <Route path="activite" element={<ActivitePage />} />
+        <Route path="activite" element={<Navigate to="/prix" replace />} />
         <Route path="comprendre" element={<ComprendrePage />} />
         <Route path="comprendre/:slug" element={<ComprendrePage />} />
         <Route path="reglages" element={<ReglagesPage />} />

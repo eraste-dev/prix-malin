@@ -100,6 +100,8 @@ Vecteur V-22 : prévu 100 ventes, 500 F, coût 300 F, charges 10 000 F, frais 0 
 
 Un bilan = un prix enregistré + un mois (`AAAA-MM`) + le réel saisi. Le prévu est figé à la saisie (ADR-0016). Un prix sans ventes prévues ne peut pas avoir de bilan. Un seul bilan par prix et par mois (le nouveau remplace l'ancien). Visible au niveau 3.
 
+**RG-29 — Analyse d'une feuille** *(ADR-0019)*. Pour les produits de la feuille qui ont un résultat et des ventes : chiffre d'affaires `= Σ prix HT × ventes` ; apport `= Σ (prix HT − frais de paiement − coût direct) × ventes` (RG-20) ; résultat du mois `= apport − charges de la feuille`. Les produits incomplets sont comptés à part, jamais devinés. *Vecteur : le bissap seul (450 F, 2 000 ventes, charges 220 000 F) → chiffre d'affaires 900 000 F, apport 471 000 F, résultat 251 000 F.*
+
 ## 3. Vecteurs de test (référence TDD)
 
 Calculés avec l'algorithme du prototype, sur les trois exemples préremplis. Tout moteur doit retrouver exactement ces valeurs.

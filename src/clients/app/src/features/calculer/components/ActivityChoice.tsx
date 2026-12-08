@@ -55,7 +55,7 @@ export function ActivityChoice({ value, onChange }: ActivityChoiceProps) {
       onValueChange={handleChange}
       variant="outline"
       spacing={2}
-      className="grid w-full grid-cols-1 gap-3 md:grid-cols-3"
+      className="grid w-full grid-cols-1 items-stretch gap-3 md:grid-cols-3"
     >
       {ACTIVITIES.map((activity) => {
         const Icon = ICONS[activity.id];
@@ -63,7 +63,7 @@ export function ActivityChoice({ value, onChange }: ActivityChoiceProps) {
           <ToggleGroupItem
             key={activity.id}
             value={activity.id}
-            className="group/activity h-auto min-h-20 w-full min-w-0 justify-start gap-3 rounded-2xl border-2 bg-card p-3 text-left whitespace-normal data-[state=on]:border-primary data-[state=on]:bg-primary/5 data-[state=on]:text-foreground"
+            className="group/activity h-full min-h-20 w-full min-w-0 justify-start gap-3 rounded-2xl border-2 bg-card p-3 text-left whitespace-normal data-[state=on]:border-primary data-[state=on]:bg-primary/5 data-[state=on]:text-foreground"
           >
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted group-data-[state=on]/activity:bg-primary group-data-[state=on]/activity:text-primary-foreground">
               <Icon className="size-5" aria-hidden="true" />
