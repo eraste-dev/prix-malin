@@ -34,7 +34,7 @@ export function MegaMenuPanel({ menu }: { readonly menu: MegaMenu }) {
           ))}
         </div>
         <div className="grid content-start gap-4 border-l border-border pl-8">
-          <p className="text-sm font-semibold text-muted-foreground">{aside.title}</p>
+          <p className="text-base font-semibold text-muted-foreground">{aside.title}</p>
           {aside.soon.map((item) => (
             <div key={item.label} aria-disabled="true" className="grid cursor-not-allowed gap-1 opacity-70">
               <span className="flex flex-wrap items-center gap-2 text-base font-semibold">

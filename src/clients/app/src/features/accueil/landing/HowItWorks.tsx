@@ -50,7 +50,7 @@ function NumbersPreview() {
     <Preview>
       {NUMBERS.map(({ label, value }) => (
         <span key={label} className="flex items-baseline justify-between gap-3 rounded-xl bg-card px-4 py-2.5">
-          <span className="text-sm text-muted-foreground">{label}</span>
+          <span className="text-base text-muted-foreground">{label}</span>
           <span className="text-lg font-medium tabular-nums">{value}</span>
         </span>
       ))}
@@ -63,7 +63,7 @@ function PricePreview() {
     <Preview>
       <span className="relative grid gap-1 rounded-2xl bg-card py-4 pr-5 pl-10 shadow-md">
         <span aria-hidden="true" className="absolute top-1/2 left-4 size-2.5 -translate-y-1/2 rounded-full bg-muted" />
-        <span className="text-sm text-muted-foreground">Prix conseillé</span>
+        <span className="text-base text-muted-foreground">Prix conseillé</span>
         <span className="text-4xl font-light tabular-nums">450 F</span>
       </span>
       <span className="w-fit rounded-full bg-primary/15 px-4 py-1 text-base font-medium text-primary">

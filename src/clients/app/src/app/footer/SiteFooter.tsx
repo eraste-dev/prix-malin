@@ -92,7 +92,7 @@ export function SiteFooter({ continuesLanding = false }: SiteFooterProps) {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-hero-foreground/15 py-6 text-sm text-hero-foreground/75">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-hero-foreground/15 py-6 text-base text-hero-foreground/75">
           <p>© 2026 Prix Malin</p>
           <p>Vos prix restent sur votre téléphone.</p>
         </div>

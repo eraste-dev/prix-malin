@@ -11,7 +11,7 @@ import {
   motionAllowed,
   revealDelayMs,
 } from "@/shared/lib/motion";
-import { setReducedMotion } from "../motionEnv";
+import { setReducedMotion, setViewport } from "../motionEnv";
 
 /** Retard d'entrée d'un élément, en ms (attribut posé par `Reveal`, lu quelle que soit la préférence de mouvement). */
 const delayOf = (element: Element | null): number => {
@@ -102,7 +102,7 @@ describe("Entrée des éléments avec GSAP (mouvement autorisé)", () => {
   });
 
   it("bascule du thème : l'icône refait une petite rotation", async () => {
-    setReducedMotion(false);
+    setViewport({ desktop: true });
     const from = vi.spyOn(gsap, "from");
     const user = userEvent.setup();
     render(<App />);
@@ -116,12 +116,11 @@ describe("Entrée des éléments avec GSAP (mouvement autorisé)", () => {
 });
 
 describe("Chorégraphie : chaque élément s'anime séparément, dans un ordre cohérent", () => {
-  it("en-tête : date, puis bouton de thème, puis titre", () => {
+  it("en-tête : date, puis titre", () => {
     render(<App />);
     const date = delayOf(screen.getByTestId("today"));
-    const button = delayOf(screen.getByRole("button", { name: /passer en mode/i }).parentElement);
     const title = delayOf(screen.getByRole("heading", { level: 1 }));
-    expect(increasing([date, button, title])).toBe(true);
+    expect(increasing([date, title])).toBe(true);
   });
 
   it("formulaire : libellé puis champ, question après question, de haut en bas", () => {
@@ -131,8 +130,6 @@ describe("Chorégraphie : chaque élément s'anime séparément, dans un ordre c
       screen.getByLabelText(/coûts directs/i).parentElement,
       screen.getByText(/charges fixes du mois/i),
       screen.getByLabelText(/charges fixes du mois/i).parentElement,
-      screen.getByText(/ventes par mois/i),
-      screen.getByLabelText(/ventes par mois/i).parentElement,
     ];
     expect(increasing(order.map(delayOf))).toBe(true);
   });

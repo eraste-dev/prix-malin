@@ -64,6 +64,12 @@ describe.each(THEMES)("Carte résultat (surface blanche), thème %s", (_name, th
   });
 });
 
+describe.each(THEMES)("Contour des champs, thème %s", (_name, theme) => {
+  it.each(["card", "background"])("« input » sur « %s » : ≥ 3 (WCAG 1.4.11)", (surface) => {
+    expect(ratio(rgb(theme.input!), rgb(theme[surface]!))).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe.each(THEMES)("Hero de l'Accueil (scène sombre), thème %s", (_name, theme) => {
   it("le texte « hero-foreground » sur « hero » : ≥ 4,5", () => {
     expect(LIGHT.hero).toBeDefined(); // un seul jeu de valeurs : le thème sombre l'hérite

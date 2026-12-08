@@ -35,7 +35,7 @@ export function ResultCard({ result, calcul }: ResultCardProps) {
     >
       <div className="grid gap-4">
         <PriceTag amount={data.customerPrice}>
-          <Reveal as="p" beat={RESULT_BEAT.caption} className="text-sm text-muted-foreground">
+          <Reveal as="p" beat={RESULT_BEAT.caption} className="text-base text-muted-foreground">
             {own ? "Votre prix actuel" : "Votre prix conseillé"}
           </Reveal>
           <Reveal

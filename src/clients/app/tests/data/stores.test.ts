@@ -222,7 +222,7 @@ describe("brouillon : persistance et lecture validée (NFR-09, E14)", () => {
     const { calc, storage } = make();
     calc.getState().setCostTotal(1);
     const raw = JSON.parse(storage.getItem(STORAGE_KEYS.draft) ?? "{}");
-    expect(Object.keys(raw.state).sort()).toEqual(["calcul", "linkedPriceId"]);
+    expect(Object.keys(raw.state).sort()).toEqual(["calcul", "drafts", "linkedPriceId"]);
     expect(raw.version).toBe(1);
   });
 

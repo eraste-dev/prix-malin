@@ -84,8 +84,9 @@ describe("menu Mon espace", () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(trigger("Mon espace"));
-    expect(screen.getByRole("menuitem", { name: /^préférences/i })).toHaveAttribute("href", "#/reglages");
-    const account = screen.getByRole("menuitem", { name: /compte et synchronisation/i });
+    const header = within(screen.getByRole("navigation", { name: "Navigation principale" }));
+    expect(header.getByRole("link", { name: /^préférences/i })).toHaveAttribute("href", "#/reglages");
+    const account = screen.getByText(/compte et synchronisation/i).closest("[aria-disabled]");
     expect(account).toHaveAttribute("aria-disabled", "true");
     expect(account).toHaveTextContent(/bientôt/i);
   });

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { formatAmount, formatPercent } from "@/core/amount";
@@ -30,6 +30,8 @@ export const ROUNDING_OPTIONS: readonly PillOption<number>[] = [5, 25, 50, 100, 
   label: `${step} F`,
 }));
 
+const MAX_MARGIN_PCT = 70;
+
 const MARGIN_MODES = [
   { value: "pourcent", label: "En %" },
   { value: "montant", label: "En F" },
@@ -59,6 +61,7 @@ export function AdjustPanel() {
   const calcul = useCalc((state) => state.calcul);
   const actions = stores.calc.getState();
   const byAmount = calcul.margeMode === "montant";
+  const [capped, setCapped] = useState(false);
 
   return (
     <Reveal beat={0} className="@container divide-y divide-border rounded-3xl bg-card px-5 md:px-8">
@@ -93,13 +96,31 @@ export function AdjustPanel() {
                 labelHidden
                 unit="%"
                 value={calcul.marge}
-                onChange={(marge) => actions.setMarge(marge ?? 0)}
+                onChange={(marge) => {
+                  setCapped((marge ?? 0) > MAX_MARGIN_PCT);
+                  actions.setMarge(marge ?? 0);
+                }}
               />
             )}
           </div>
           <Segmented label="Pourcentage ou montant" value={calcul.margeMode} options={MARGIN_MODES} onChange={actions.setMargeMode} />
         </div>
-        {!byAmount && <PillChoice label="Marge" options={MARGIN_OPTIONS} value={calcul.marge} onChange={actions.setMarge} />}
+        {!byAmount && capped && (
+          <p role="alert" className="font-medium text-destructive">
+            {MAX_MARGIN_PCT} % au maximum.
+          </p>
+        )}
+        {!byAmount && (
+          <PillChoice
+            label="Marge"
+            options={MARGIN_OPTIONS}
+            value={calcul.marge}
+            onChange={(marge) => {
+              setCapped(false);
+              actions.setMarge(marge);
+            }}
+          />
+        )}
       </Row>
 
       <Row title="Comment vos clients paient" help={<HelpButton term="frais" />}>
@@ -134,12 +155,12 @@ export function AdjustPanel() {
           <>
             <div className="flex flex-wrap items-center gap-3">
               <div className="w-28">
-                <DecimalField id="vat-rate" label="Taux de TVA" value={calcul.tva.taux} onChange={(taux) => actions.setTva({ taux })} />
+                <DecimalField id="vat-rate" label="Taux de TVA" unit="%" value={calcul.tva.taux} onChange={(taux) => actions.setTva({ taux })} />
               </div>
               <Segmented label="Prix affiché" value={calcul.tva.base} options={VAT_BASES} onChange={(base) => actions.setTva({ base })} />
             </div>
-            <p className="text-sm text-muted-foreground">
-              Taux de TVA en % (de 0 à {MAX_VAT_RATE_PCT}). Le taux habituel est 18 %.
+            <p className="text-base text-muted-foreground">
+              Taux de TVA (de 0 à {MAX_VAT_RATE_PCT}). Le taux habituel est 18 %.
             </p>
           </>
         )}

@@ -70,7 +70,7 @@ export function ActivityChoice({ value, onChange }: ActivityChoiceProps) {
             </span>
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="text-base font-semibold break-words hyphens-auto">{activity.label}</span>
-              <span className="text-sm leading-snug font-normal text-muted-foreground">{activity.example}</span>
+              <span className="text-base leading-snug font-normal text-muted-foreground">{activity.example}</span>
             </span>
             <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center self-start rounded-full border border-border group-data-[state=on]/activity:border-primary group-data-[state=on]/activity:bg-primary group-data-[state=on]/activity:text-primary-foreground">
               <Check className="size-3 opacity-0 group-data-[state=on]/activity:opacity-100" />

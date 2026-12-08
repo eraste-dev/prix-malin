@@ -1,3 +1,5 @@
+import { Pause, Play } from "lucide-react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { motionAllowed } from "@/shared/lib/motion";
@@ -54,9 +56,27 @@ function Media({ media }: { readonly media: LandingMedia }) {
   if (media.kind === "image") {
     return <img src={media.src} alt={media.alt} loading="lazy" decoding="async" className="size-full object-cover" />;
   }
+  return <Video media={media} />;
+}
+
+/** La vidéo en boucle a son bouton pause (WCAG 2.2.2). */
+function Video({ media }: { readonly media: VideoMedia }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
   const animate = motionAllowed();
+
+  function toggle(): void {
+    const video = ref.current;
+    if (video === null) return;
+    if (paused) void video.play();
+    else video.pause();
+    setPaused(!paused);
+  }
+
   return (
+    <>
     <video
+      ref={ref}
       poster={media.poster}
       aria-label={media.label}
       muted
@@ -70,5 +90,16 @@ function Media({ media }: { readonly media: LandingMedia }) {
       {media.webm !== undefined && <source src={media.webm} type="video/webm" />}
       <source src={media.src} type="video/mp4" />
     </video>
+    {animate && (
+      <button
+        type="button"
+        aria-label={paused ? "Relancer la vidéo" : "Mettre la vidéo en pause"}
+        onClick={toggle}
+        className="absolute right-5 bottom-4 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-hero/70 text-hero-foreground focus-visible:outline-3 focus-visible:outline-ring"
+      >
+        {paused ? <Play className="size-5" aria-hidden="true" /> : <Pause className="size-5" aria-hidden="true" />}
+      </button>
+    )}
+    </>
   );
 }

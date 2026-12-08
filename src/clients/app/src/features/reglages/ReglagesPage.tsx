@@ -118,6 +118,8 @@ export function ReglagesPage() {
           <DecimalField
             id="vat-default"
             label="Taux de TVA par défaut"
+            unit="%"
+            showLabel
             value={tvaDefaut}
             onChange={(taux) => stores.settings.getState().setTvaDefaut(taux)}
           />

@@ -39,6 +39,9 @@ if (typeof Element.prototype.hasPointerCapture !== "function") Element.prototype
 // jsdom n'a pas `scrollIntoView`, que la visite guidée (driver.js) appelle pour amener l'élément à l'écran.
 if (typeof Element.prototype.scrollIntoView !== "function") Element.prototype.scrollIntoView = () => undefined;
 
+// jsdom ne défile pas : `scrollTo` y écrit une erreur.
+window.scrollTo = () => undefined;
+
 // jsdom n'a pas ResizeObserver, que Radix (tooltip, popper) utilise pour se positionner.
 if (typeof globalThis.ResizeObserver === "undefined") {
   globalThis.ResizeObserver = class {

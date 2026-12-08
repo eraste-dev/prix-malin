@@ -5,6 +5,7 @@ import { PROJECTION_MONTHS, type Calcul } from "@/core/model";
 import { projectCalcul } from "@/core/projection";
 import { useStores } from "@/data/storeContext";
 import { AmountField } from "@/shared/form/AmountField";
+import { toastUndo } from "@/shared/lib/undo";
 import { DisclosureToggle, Expand } from "@/shared/layout/Disclosure";
 import { Segmented } from "@/shared/form/Segmented";
 
@@ -69,7 +70,11 @@ export function ProjectionPanel({ calcul, price }: ProjectionPanelProps) {
           <Button
             type="button"
             variant="outline"
-            onClick={actions.resetProjection}
+            onClick={() => {
+              const before = calcul.projection;
+              actions.resetProjection();
+              toastUndo("Ventes remises à l'identique", () => actions.restoreProjection(calcul.id, before));
+            }}
             className="h-11 w-fit rounded-full px-4 text-base"
           >
             Même chose chaque mois
@@ -83,7 +88,7 @@ export function ProjectionPanel({ calcul, price }: ProjectionPanelProps) {
                   ? "Aucun mois ne dégage de bénéfice avec ces ventes."
                   : `Premier mois bénéficiaire : le mois ${projection.data.firstProfitableMonth}.`}
               </p>
-              <ul className="grid list-none gap-1 p-0 text-sm">
+              <ul className="grid list-none gap-1 p-0 text-base">
                 {projection.data.months.map((month, index) => (
                   <li key={index} className="flex justify-between gap-4 tabular-nums" data-testid={`projection-month-${index + 1}`}>
                     <span>Mois {index + 1}</span>

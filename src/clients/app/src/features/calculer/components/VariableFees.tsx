@@ -50,8 +50,6 @@ export function VariableFees({ fees, perSale, focusId, onAdd, onUpdate, onRemove
               const rank = index + 1;
               return {
                 key: fee.id,
-          name: fee.label || `le frais ${rank}`,
-          onRemove: () => onRemove(fee.id),
                 cells: [
                   <TextField id={`fee-label-${fee.id}`} label={`Nom du frais ${rank}`} labelHidden placeholder="ex. Transport" autoFocus={focusId === fee.id} value={fee.label} onChange={(label) => onUpdate(fee.id, { label })} className="h-11 rounded-lg text-base md:text-base" />,
                   <AmountField id={`fee-amount-${fee.id}`} label={`Montant du frais ${rank}`} labelHidden unit="F" placeholder="0" value={fee.montant === 0 ? null : fee.montant} onChange={(montant) => onUpdate(fee.id, { montant: montant ?? 0 })} className="h-11 min-w-24 rounded-lg pr-8 text-base md:text-base" />,

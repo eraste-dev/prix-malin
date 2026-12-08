@@ -52,7 +52,7 @@ export function ProductBar() {
                 className={cn("grid min-h-14 max-w-52 cursor-pointer content-center rounded-2xl px-4 text-left", FOCUS_RING)}
               >
                 <span className="truncate font-medium">{name}</span>
-                <span className="text-sm tabular-nums opacity-70">{priceOf(draft)}</span>
+                <span className="text-base tabular-nums opacity-70">{priceOf(draft)}</span>
               </button>
               {drafts.length > 1 && (
                 <button

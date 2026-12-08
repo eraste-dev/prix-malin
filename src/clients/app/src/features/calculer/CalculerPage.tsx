@@ -1,6 +1,8 @@
 import { Fragment, useState } from "react";
 import { chargesTotalOf, directTotalOf } from "@/core/model";
 import { usePrices } from "@/data/storeContext";
+import { useIsDesktop } from "@/shared/lib/useMediaQuery";
+import { PriceBar } from "@/features/calculer/components/PriceBar";
 import { PageHeader } from "@/shared/layout/PageHeader";
 import { ChangeActivityDialog } from "@/features/calculer/components/ChangeActivityDialog";
 import { CalculerHero } from "@/features/calculer/components/CalculerHero";
@@ -38,8 +40,10 @@ export function CalculerPage({ hero = false }: { readonly hero?: boolean }) {
   // Avec le hero, la page est de bord à bord : elle pose elle-même ses marges. L'exemple guidé garde le titre simple.
   const Body = hero ? "div" : Fragment;
   const bodyProps = hero
-    ? { className: "mx-auto grid w-full max-w-[2000px] grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-8 pb-32 md:px-8 lg:px-12 lg:pb-16" }
+    ? { className: "mx-auto grid w-full max-w-[2000px] grid-cols-[minmax(0,1fr)] gap-12 px-5 pt-8 pb-52 md:px-8 lg:px-12 lg:pb-16" }
     : {};
+
+  const isDesktop = useIsDesktop();
 
   return (
     <>
@@ -65,6 +69,10 @@ export function CalculerPage({ hero = false }: { readonly hero?: boolean }) {
         <AdjustStep status={statuses.adjust} unlocked={unlocked} />
       </div>
       </Body>
+
+      {hero && !isDesktop && result !== null && (
+        <PriceBar label={calcul.modeResultat === "monPrix" ? "Votre prix" : "Prix conseillé"} price={result.data.customerPrice} />
+      )}
 
       <ChangeActivityDialog pending={pending} onConfirm={confirmChange} onCancel={cancelChange} />
       <SaveSheet

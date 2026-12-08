@@ -54,7 +54,7 @@ export function WipeDialog({ onConfirm }: WipeDialogProps) {
         <TextField id="wipe-confirm" label={`Tapez ${CONFIRM_WORD} pour confirmer`} value={word} onChange={setWord} />
         <AlertDialogFooter>
           <AlertDialogCancel>Annuler</AlertDialogCancel>
-          <AlertDialogAction disabled={!ready} onClick={onConfirm}>
+          <AlertDialogAction variant="destructive" disabled={!ready} onClick={onConfirm}>
             Effacer définitivement
           </AlertDialogAction>
         </AlertDialogFooter>

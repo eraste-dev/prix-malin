@@ -23,7 +23,7 @@ export function GridBackdrop({ className }: { readonly className?: string }) {
         opacity: 1,
         duration: GRID_BACKDROP.fadeSeconds,
         ease: "sine.inOut",
-        stagger: { each: GRID_BACKDROP.stagger, from: "random", repeat: -1, yoyo: true, repeatDelay: GRID_BACKDROP.pauseSeconds },
+        stagger: { each: GRID_BACKDROP.stagger, from: "random", repeat: 1, yoyo: true },
       });
     },
     { scope: ref },

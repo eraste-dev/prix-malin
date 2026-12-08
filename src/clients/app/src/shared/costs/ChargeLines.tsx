@@ -46,18 +46,15 @@ export function ChargeLines({
           const custom = !isPreset(line.label);
           if (custom) customRank += 1;
           const rank = customRank;
-          const name = line.label === "" ? `charge ${rank}` : line.label;
           return {
             key: line.id,
-          name: name,
-          onRemove: () => onRemove(line.id),
             cells: [
               custom ? (
                 <TextField id={`charge-label-${line.id}`} label={`Nom de la charge ${rank}`} labelHidden placeholder="ex. Assurance" autoFocus={focusId === line.id} value={line.label} onChange={(label) => onUpdate(line.id, { label })} className="h-11 rounded-lg text-base md:text-base" />
               ) : (
                 <span className="flex min-h-11 items-center font-medium">{line.label}</span>
               ),
-              <AmountField id={`charge-amount-${line.id}`} label={`Montant : ${name}`} labelHidden unit="F" autoFocus={!custom && focusId === line.id} placeholder="0" value={line.amount === 0 ? null : line.amount} onChange={(amount) => onUpdate(line.id, { amount: amount ?? 0 })} className="h-11 min-w-28 rounded-lg pr-8 text-base md:text-base" />,
+              <AmountField id={`charge-amount-${line.id}`} label={`Montant : ${line.label === "" ? `charge ${rank}` : line.label}`} labelHidden unit="F" autoFocus={!custom && focusId === line.id} placeholder="0" value={line.amount === 0 ? null : line.amount} onChange={(amount) => onUpdate(line.id, { amount: amount ?? 0 })} className="h-11 min-w-28 rounded-lg pr-8 text-base md:text-base" />,
             ],
             action: custom ? (
               <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer la charge ${rank}`} onClick={() => onRemove(line.id)} className="size-11 rounded-xl">

@@ -25,7 +25,7 @@ export function Step({ stepKey, title, status, beat, children, className }: Step
       data-step={stepKey}
       data-status={status}
       aria-labelledby={`step-${stepKey}-title`}
-      className={cn("grid scroll-mt-6 content-start gap-4", className)}
+      className={cn("grid scroll-mt-6 content-start lg:scroll-mt-24 gap-4", className)}
     >
       <h2
         id={`step-${stepKey}-title`}

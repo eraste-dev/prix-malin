@@ -31,8 +31,6 @@ export function CostLines({ lines, suggestions, total, focusId, onAdd, onUpdate,
           const rank = index + 1;
           return {
             key: line.id,
-          name: `la ligne ${rank}`,
-          onRemove: () => onRemove(line.id),
             cells: [
               <TextField id={`cost-label-${line.id}`} label={`Libellé de la ligne ${rank}`} labelHidden placeholder="ex. Matières premières" value={line.label} onChange={(label) => onUpdate(line.id, { label })} className="h-11 rounded-lg text-base md:text-base" />,
               <DecimalField id={`cost-qty-${line.id}`} label={`Quantité de la ligne ${rank}`} value={line.quantity} onChange={(quantity) => onUpdate(line.id, { quantity })} className="h-11 min-w-16 rounded-lg text-base md:text-base" />,

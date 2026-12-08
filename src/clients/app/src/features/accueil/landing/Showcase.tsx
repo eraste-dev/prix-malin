@@ -58,10 +58,10 @@ function Chip({ spot, children }: { readonly spot: ChipSpot; readonly children: 
 function PriceCard({ badge }: { readonly badge: ReactNode }) {
   return (
     <div className="relative grid w-4/5 max-w-64 gap-3 rounded-2xl bg-hero-foreground p-5 text-hero shadow-xl">
-      <p className="text-sm font-medium">{badge}</p>
+      <p className="text-base font-medium">{badge}</p>
       <p className="text-base">Bissap, 1 litre</p>
       <div className="flex items-baseline justify-between border-t border-hero/15 pt-3">
-        <span className="text-sm">Prix conseillé</span>
+        <span className="text-base">Prix conseillé</span>
         <span className="text-3xl font-light whitespace-nowrap tabular-nums">450 F</span>
       </div>
     </div>
@@ -146,7 +146,7 @@ const CARDS: readonly ShowcaseCard[] = [
 /**
  * Le bloc qui suit le hero : un titre sur deux lignes, puis trois cartes à visuel sombre (la deuxième plus large sur
  * grand écran), chacune avec son titre et une phrase dessous. Même scène sombre que le hero, sans rupture.
- * Mouvement : entrée au défilement (cartes, orbites, pastilles), puis les orbites tournent sans fin.
+ * Mouvement : entrée au défilement (cartes, orbites, pastilles), puis les orbites tournent quelques secondes.
  */
 export function Showcase() {
   const headingId = useId();
@@ -162,10 +162,11 @@ export function Showcase() {
         .from("[data-orbit-wrap]", { scale: SHOWCASE.ringsFrom, duration: SHOWCASE.ringsDuration, stagger: SHOWCASE.cardStagger, ease: "power2.out", clearProps: "transform" }, "<")
         .from("[data-chip]", { scale: 0.6, opacity: 0, duration: SHOWCASE.chipDuration, stagger: SHOWCASE.chipStagger, ease: "back.out(2)", clearProps: "transform,opacity" }, "<0.3");
 
-      // Rotation sans fin ; les pastilles se contre-tournent à la même vitesse pour rester lisibles.
-      gsap.to("[data-orbit]", { rotation: 360, duration: SHOWCASE.orbitSeconds, repeat: -1, ease: "none" });
-      gsap.to("[data-chip-inner]", { rotation: -360, duration: SHOWCASE.orbitSeconds, repeat: -1, ease: "none" });
-      gsap.to("[data-ring]", { rotation: -360, duration: SHOWCASE.ringSeconds, repeat: -1, ease: "none" });
+      // Les orbites tournent un moment puis s'arrêtent (WCAG 2.2.2) ; les pastilles se contre-tournent pour rester droites.
+      const turn = { duration: SHOWCASE.orbitSeconds, ease: "power1.inOut" };
+      gsap.to("[data-orbit]", { rotation: SHOWCASE.orbitDeg, ...turn });
+      gsap.to("[data-chip-inner]", { rotation: -SHOWCASE.orbitDeg, ...turn });
+      gsap.to("[data-ring]", { rotation: -SHOWCASE.orbitDeg, ...turn });
     },
     { scope: ref },
   );

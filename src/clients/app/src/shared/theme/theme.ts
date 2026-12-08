@@ -35,6 +35,11 @@ export function applyTheme(theme: Theme): void {
   const root = document.documentElement;
   if (theme === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme);
+  // La barre du navigateur suit le thème forcé ; en « système », chaque balise reprend sa couleur.
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    const dark = theme === "system" ? meta.media.includes("dark") : theme === "dark";
+    meta.content = dark ? "#1B1512" : "#F4F4F5";
+  }
 }
 
 export type ResolvedTheme = "light" | "dark";

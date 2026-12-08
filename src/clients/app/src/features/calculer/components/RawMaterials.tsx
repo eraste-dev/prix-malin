@@ -46,8 +46,6 @@ export function RawMaterials({ materials, perUnit, focusId, onAdd, onUpdate, onR
               const rank = index + 1;
               return {
                 key: material.id,
-          name: material.label || `la matière ${rank}`,
-          onRemove: () => onRemove(material.id),
                 cells: [
                   <TextField id={`material-label-${material.id}`} label={`Nom de la matière ${rank}`} labelHidden placeholder="ex. Sucre" autoFocus={focusId === material.id} value={material.label} onChange={(label) => onUpdate(material.id, { label })} className="h-11 rounded-lg text-base md:text-base" />,
                   <AmountField id={`material-price-${material.id}`} label={`Prix d'achat de la matière ${rank}`} labelHidden example="25 000" unit="F" value={material.prix === 0 ? null : material.prix} onChange={(prix) => onUpdate(material.id, { prix: prix ?? 0 })} className="h-11 min-w-28 rounded-lg pr-8 text-base md:text-base" />,

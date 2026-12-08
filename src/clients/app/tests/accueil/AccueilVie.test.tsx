@@ -88,7 +88,8 @@ describe("mouvement de l'accueil", () => {
     const { container } = render(<App />);
     expect(timeline).not.toHaveBeenCalled();
     expect(from).not.toHaveBeenCalled();
-    expect(container.querySelector('[style]:not([style=""])')?.outerHTML).toBeUndefined();
+    // Radix pose des variables CSS sur la question ouverte : ce n'est pas du mouvement.
+    expect(container.querySelector('[style]:not([style=""]):not([id^="radix-"])')?.outerHTML).toBeUndefined();
   });
 
   it("mouvement autorisé : l'étal, « Reprendre » et le carrousel jouent chacun leur geste", () => {

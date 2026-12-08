@@ -57,6 +57,7 @@ export interface BilansState {
   /** Enregistre un bilan ; un mois déjà saisi pour le même prix est remplacé. */
   readonly record: (price: SavedPrice, mois: string, reel: BilanReel) => Bilan | null;
   readonly remove: (id: string) => void;
+  readonly restore: (bilan: Bilan, index: number) => void;
   /** Ajoute les bilans absents (import) ; renvoie le nombre ajouté. */
   readonly merge: (incoming: readonly unknown[]) => number;
   readonly clear: () => void;
@@ -78,6 +79,12 @@ export function createBilansStore(adapter: StorageAdapter): StoreApi<BilansState
           return parsed.data;
         },
         remove: (id) => set((state) => ({ bilans: state.bilans.filter((b) => b.id !== id) })),
+        restore: (bilan, index) =>
+          set((state) =>
+            state.bilans.some((b) => b.id === bilan.id)
+              ? state
+              : { bilans: [...state.bilans.slice(0, index), bilan, ...state.bilans.slice(index)] },
+          ),
         merge: (incoming) => {
           const known = new Set(get().bilans.map((b) => b.id));
           const fresh = incoming.flatMap((entry) => {

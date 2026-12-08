@@ -119,8 +119,8 @@ export const SHOWCASE = {
   chipStagger: 0.08,
   ringsFrom: 0.85,
   ringsDuration: 0.9,
-  orbitSeconds: 48,
-  ringSeconds: 70,
+  orbitSeconds: 4.5,
+  orbitDeg: 40,
 } as const;
 
 /**
@@ -130,7 +130,7 @@ export const SHOWCASE = {
 export const SCROLL_REVEAL = { startAt: "top 85%", risePx: 40, duration: 0.6, stagger: 0.1 } as const;
 
 /** Fond quadrillé de la FAQ, en secondes : chaque carreau s'allume puis s'éteint, décalé des autres. */
-export const GRID_BACKDROP = { fadeSeconds: 2.4, stagger: 0.7, pauseSeconds: 1.5 } as const;
+export const GRID_BACKDROP = { fadeSeconds: 1.2, stagger: 0.3 } as const;
 
 /** Carrousel de conseils de l'accueil : un conseil toutes les 7 s, glissement de 32 px (durées en s). */
 export const TIP = { intervalMs: 7000, slidePx: 32, duration: 0.4 } as const;
@@ -179,7 +179,7 @@ export const LIVE_EXAMPLE = {
 } as const;
 
 /** Fond de l'appel final : parallaxe liée au défilement (`scrub`, en s de rattrapage) et flottement lent des étiquettes. */
-export const PARALLAX = { scrub: 0.6, floatSeconds: 6, floatPx: 12, travelPct: 28 } as const;
+export const PARALLAX = { scrub: 0.6, floatSeconds: 1.6, floatStagger: 0.4, floatPx: 12, travelPct: 28 } as const;
 
 /** Avatar 3D de l'accueil (« Un prix, et pourquoi »), en radians et secondes : orientation vers le pointeur, lissage. */
 export const AVATAR = {

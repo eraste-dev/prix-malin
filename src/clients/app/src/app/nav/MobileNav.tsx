@@ -12,9 +12,9 @@ import { Reveal } from "@/shared/layout/Reveal";
 import { isActive, MOBILE_MORE, MOBILE_TABS } from "./navItems";
 
 /**
- * Navigation mobile et tablette : pilule flottante en bas (la page active montre son nom, les autres seulement leur
- * icône). Trois destinations directes ; Comprendre et Réglages sont derrière « Plus » (menu). Le bouton de thème reste
- * dans l'en-tête de chaque page. Au-delà de `lg`, c'est `DesktopHeader` qui prend le relais.
+ * Navigation mobile et tablette : pilule flottante en bas (chaque entrée montre son
+ * nom, l'active en terracotta). Trois destinations directes ; Comprendre et Réglages sont derrière « Plus » (menu), avec Mon activité.
+ * Au-delà de `lg`, c'est `DesktopHeader` qui prend le relais.
  */
 export function MobileNav() {
   const { pathname } = useLocation();
@@ -34,17 +34,13 @@ export function MobileNav() {
               aria-label={label}
               className={({ isActive: active }) =>
                 cn(
-                  "flex h-12 min-w-12 items-center justify-center gap-2 rounded-full px-3 text-base transition-colors focus-visible:outline-3 focus-visible:outline-ring",
+                  "flex h-14 min-w-18 flex-col items-center justify-center gap-0.5 rounded-full px-3 text-base leading-tight whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:outline-ring",
                   active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                 )
               }
             >
-              {({ isActive: active }) => (
-                <>
-                  <Icon className="size-5" aria-hidden="true" />
-                  {active && <span>{label}</span>}
-                </>
-              )}
+              <Icon className="size-5" aria-hidden="true" />
+              <span>{label}</span>
             </NavLink>
           </Reveal>
         ))}
@@ -56,12 +52,12 @@ export function MobileNav() {
                 aria-label="Plus"
                 aria-current={isMoreActive ? "page" : undefined}
                 className={cn(
-                  "flex h-12 min-w-12 items-center justify-center gap-2 rounded-full px-3 text-base transition-colors focus-visible:outline-3 focus-visible:outline-ring",
+                  "flex h-14 min-w-18 flex-col items-center justify-center gap-0.5 rounded-full px-3 text-base leading-tight whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:outline-ring",
                   isMoreActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <MoreVertical className="size-5" aria-hidden="true" />
-                {isMoreActive && <span>Plus</span>}
+                <span>Plus</span>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8}>

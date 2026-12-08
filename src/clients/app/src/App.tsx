@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { AppNav } from "@/app/AppNav";
 import { SiteFooter } from "@/app/footer/SiteFooter";
 import { IntegrityBanners } from "@/app/IntegrityBanners";
+import { RouteEffects } from "@/app/RouteEffects";
 import { PwaStatus } from "@/app/PwaStatus";
 import { AppErrorBoundary } from "@/app/AppErrorBoundary";
 import { AccueilPage } from "@/features/accueil/AccueilPage";
@@ -64,6 +65,7 @@ function Layout() {
       </main>
       {hasFooter && <SiteFooter continuesLanding={isHome} />}
       <AppNav />
+      <RouteEffects />
       <PwaStatus />
       {/* Messages d'état discrets (« Prix enregistré »), 16 px comme le reste (NFR-07). */}
       <Toaster position="top-center" theme={effective} toastOptions={{ style: { fontSize: "1rem" } }} />

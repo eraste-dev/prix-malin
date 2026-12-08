@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { removeWithUndo } from "@/shared/lib/undo";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatAmount } from "@/core/amount";
@@ -28,7 +29,7 @@ function BilanLine({ bilan, onRemove }: { readonly bilan: Bilan; readonly onRemo
         <p className="min-w-0 break-words font-medium">
           {bilan.nom === "" ? "Sans nom" : bilan.nom} · {bilan.mois}
         </p>
-        <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer le bilan ${bilan.mois}`} onClick={onRemove}>
+        <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0" aria-label={`Supprimer le bilan ${bilan.mois}`} onClick={onRemove}>
           <Trash2 aria-hidden />
         </Button>
       </div>
@@ -123,7 +124,10 @@ export function BilanPanel() {
       {bilans.length > 0 && (
         <ul data-testid="bilans" className="grid list-none gap-3">
           {[...bilans].reverse().map((bilan) => (
-            <BilanLine key={bilan.id} bilan={bilan} onRemove={() => stores.bilans.getState().remove(bilan.id)} />
+            <BilanLine key={bilan.id} bilan={bilan} onRemove={() => {
+              const { remove, restore } = stores.bilans.getState();
+              removeWithUndo("Bilan supprimé", bilans, bilan.id, remove, restore);
+            }} />
           ))}
         </ul>
       )}

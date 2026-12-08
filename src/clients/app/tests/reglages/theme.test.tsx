@@ -10,7 +10,8 @@ import { THEME_STORAGE_KEY, parseTheme, resolveTheme } from "@/shared/theme/them
  */
 function mockSystemPrefersDark(prefersDark: boolean): void {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("reduce") ? true : prefersDark,
+    // Le bouton de thème n'existe que dans la barre de site (bureau).
+    matches: query.includes("reduce") || query.includes("min-width") ? true : prefersDark,
     media: query,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
@@ -91,8 +92,8 @@ describe("Thème — cartes de l'onglet Réglages", () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(toggle());
-    await user.click(screen.getByRole("button", { name: "Plus" }));
-    await user.click(screen.getByRole("menuitem", { name: "Préférences" }));
+    await user.click(screen.getByRole("button", { name: "Mon espace" }));
+    await user.click(screen.getByRole("link", { name: /^préférences/i }));
     expect(screen.getByRole("radio", { name: "Sombre" })).toBeChecked();
 
     await user.click(screen.getByRole("radio", { name: "Système" }));

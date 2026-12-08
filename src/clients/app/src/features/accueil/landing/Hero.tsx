@@ -4,10 +4,7 @@ import { CtaButton } from "@/shared/display/CtaButton";
 import { Container } from "@/shared/layout/Container";
 import { HomeStall } from "@/shared/market/HomeStall";
 import { BEAT } from "@/shared/lib/motion";
-import { useIsDesktop } from "@/shared/lib/useMediaQuery";
 import { Reveal } from "@/shared/layout/Reveal";
-import { ThemeButton } from "@/shared/theme/ThemeButton";
-import { useThemeContext } from "@/shared/theme/themeContext";
 import { HeroTitle } from "./HeroTitle";
 import { LANDING_MEDIA } from "./media";
 import { MediaSlot } from "./MediaSlot";
@@ -35,8 +32,6 @@ function StallBackdrop({ price }: { readonly price: number | null }) {
  * l’image ; le texte est ancré en bas à gauche, loin du visage.
  */
 export function Hero({ lastPrice, onStart, resume }: HeroProps) {
-  const { effective, toggle } = useThemeContext();
-  const isDesktop = useIsDesktop();
   return (
     <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-hero pb-16 text-hero-foreground lg:min-h-[92svh] lg:pb-24">
       <MediaSlot
@@ -51,12 +46,6 @@ export function Hero({ lastPrice, onStart, resume }: HeroProps) {
       />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-hero/80 to-transparent" />
 
-      {/* Le bouton de thème est dans la barre de site à partir de `lg` (un seul dans la page, L-26). */}
-      {!isDesktop && (
-        <Reveal beat={BEAT.top} sub={1} className="absolute top-4 right-5 z-10 md:right-8">
-          <ThemeButton effective={effective} onToggle={toggle} />
-        </Reveal>
-      )}
 
       <Container className="relative grid justify-items-start gap-8 pt-32">
         {resume}

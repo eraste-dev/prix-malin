@@ -31,6 +31,7 @@ export interface ActivityState {
   readonly addCharge: (line?: Partial<Omit<ChargeLineItem, "id">>) => string;
   readonly updateCharge: (id: string, patch: Partial<Omit<ChargeLineItem, "id">>) => void;
   readonly removeCharge: (id: string) => void;
+  readonly restoreCharge: (line: ChargeLineItem, index: number) => void;
   readonly clear: () => void;
 }
 
@@ -67,6 +68,12 @@ export function createActivityStore(adapter: StorageAdapter): StoreApi<ActivityS
         updateCharge: (id, patch) =>
           set((state) => ({ charges: state.charges.map((line) => (line.id === id ? { ...line, ...patch } : line)) })),
         removeCharge: (id) => set((state) => ({ charges: state.charges.filter((line) => line.id !== id) })),
+        restoreCharge: (line, index) =>
+          set((state) =>
+            state.charges.some((other) => other.id === line.id)
+              ? state
+              : { charges: [...state.charges.slice(0, index), line, ...state.charges.slice(index)] },
+          ),
         clear: () => set({ charges: [], percents: {} }),
       }),
       {

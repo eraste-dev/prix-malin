@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BilanPanel } from "@/features/activite/components/BilanPanel";
+import { removeWithUndo } from "@/shared/lib/undo";
 import { ChargeLines } from "@/shared/costs/ChargeLines";
 import { PageHeader } from "@/shared/layout/PageHeader";
 import { ShareList, type ProductShare } from "@/features/activite/components/ShareList";
@@ -57,12 +58,17 @@ export function ActivitePage() {
         total={charges.length === 0 ? null : total}
         focusId={focusId}
         onTogglePreset={(label) => {
+          const existing = charges.find((line) => line.label === label);
+          if (existing !== undefined && existing.amount > 0) {
+            removeWithUndo("Charge supprimée", charges, existing.id, actions.removeCharge, actions.restoreCharge);
+            return;
+          }
           const id = actions.toggleCharge(label);
           if (id !== null) setFocusId(id);
         }}
         onAddCustom={() => setFocusId(actions.addCharge({ label: "" }))}
         onUpdate={actions.updateCharge}
-        onRemove={actions.removeCharge}
+        onRemove={(id) => removeWithUndo("Charge supprimée", charges, id, actions.removeCharge, actions.restoreCharge)}
       />
 
       {total > 0 && (

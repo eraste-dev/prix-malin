@@ -1,13 +1,15 @@
-import { useEffect } from "react";
 import { Link } from "react-router";
 import type { Calcul } from "@/core/model";
 import { useStores } from "@/data/storeContext";
 import { chargePresetsFor, REMUNERATION_LABEL } from "@/shared/costs/charges";
 import { ChargeLines } from "@/shared/costs/ChargeLines";
-import { FieldHeader } from "@/shared/layout/Disclosure";
+import { AmountField } from "@/shared/form/AmountField";
+import { DisclosureToggle, Expand, FieldHeader } from "@/shared/layout/Disclosure";
+import { removeWithUndo } from "@/shared/lib/undo";
 import { HelpButton } from "@/shared/layout/HelpButton";
 import { TextAction } from "@/shared/layout/TextAction";
 import { formatAmount } from "@/core/amount";
+import { BEAT } from "@/shared/lib/motion";
 import { RemunerationReminder } from "@/features/calculer/components/RemunerationReminder";
 
 interface FixedChargesSectionProps {
@@ -28,12 +30,19 @@ export function FixedChargesSection({ calcul, fixed, sharedTotal, focusId, onFoc
   const showReminder =
     fixed !== null && !calcul.remunerationRappelVu && !hasRemuneration && chargesFixes.source === "propre";
 
-  // La saisie est toujours détaillée : un ancien total devient une ligne « Autres charges ».
-  useEffect(() => {
-    if (!sharedMode && chargesFixes.mode === "total") actions.setChargesMode("detail");
-  }, [calcul.id, sharedMode, chargesFixes.mode]);
+  function removeCharge(id: string): void {
+    removeWithUndo("Charge supprimée", chargesFixes.lignes, id, actions.removeChargeLine, (item, index) =>
+      actions.restoreLine(calcul.id, { kind: "charge", item }, index),
+    );
+  }
 
   function togglePreset(label: string): void {
+    // Décocher une charge chiffrée perdrait son montant : on propose de la reprendre.
+    const existing = chargesFixes.lignes.find((line) => line.label === label);
+    if (existing !== undefined && existing.amount > 0) {
+      removeCharge(existing.id);
+      return;
+    }
     const id = actions.toggleChargePreset(label);
     if (id !== null) onFocusId(id);
   }
@@ -72,16 +81,38 @@ export function FixedChargesSection({ calcul, fixed, sharedTotal, focusId, onFoc
         </div>
       ) : (
         <div className="grid gap-4">
-          <FieldHeader title="Charges fixes du mois" help={help} />
-          <ChargeLines
-            lines={chargesFixes.lignes}
-            presets={chargePresetsFor(calcul.type)}
-            total={fixed}
-            focusId={focusId}
-            onTogglePreset={togglePreset}
-            onAddCustom={() => onFocusId(actions.addChargeLine({ label: "" }))}
-            onUpdate={actions.updateChargeLine}
-            onRemove={actions.removeChargeLine}
+          {chargesFixes.mode === "total" ? (
+            <AmountField
+              id="fixed"
+              label="Charges fixes du mois"
+              hint="Loyer, électricité, transport… et votre salaire."
+              example="220 000"
+              unit="FCFA"
+              beat={BEAT.field2}
+              action={help}
+              value={chargesFixes.total}
+              onChange={actions.setChargesTotal}
+            />
+          ) : (
+            <Expand className="grid gap-4">
+              <FieldHeader title="Charges fixes du mois" help={help} />
+              <ChargeLines
+                lines={chargesFixes.lignes}
+                presets={chargePresetsFor(calcul.type)}
+                total={fixed}
+                focusId={focusId}
+                onTogglePreset={togglePreset}
+                onAddCustom={() => onFocusId(actions.addChargeLine({ label: "" }))}
+                onUpdate={actions.updateChargeLine}
+                onRemove={removeCharge}
+              />
+            </Expand>
+          )}
+          <DisclosureToggle
+            expanded={chargesFixes.mode === "detail"}
+            collapsedLabel="Détailler mes charges"
+            expandedLabel="Revenir au total des charges"
+            onToggle={() => actions.setChargesMode(chargesFixes.mode === "total" ? "detail" : "total")}
           />
           {sharedTotal > 0 && (
             <TextAction onClick={() => actions.setChargesSource("activite")}>Utiliser mes charges partagées</TextAction>

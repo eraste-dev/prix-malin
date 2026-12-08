@@ -87,6 +87,9 @@ export interface CalcState {
   readonly updateVariableFee: (id: string, patch: Partial<Omit<VariableFeeItem, "id">>) => void;
   readonly removeVariableFee: (id: string) => void;
   readonly dismissRemunerationReminder: () => void;
+  /** Remet une ligne supprimée à sa place, dans le produit d'où elle vient (même si on en a changé). */
+  readonly restoreLine: (calculId: string, line: RemovedLine, index: number) => void;
+  readonly restoreProjection: (calculId: string, projection: Calcul["projection"]) => void;
   readonly setVolume: (volume: number | null) => void;
   readonly setMarge: (marge: number) => void;
   readonly setMargeMode: (mode: Calcul["margeMode"]) => void;
@@ -105,6 +108,30 @@ export interface CalcState {
 
 interface DraftData extends Draft {
   readonly drafts: readonly Draft[];
+}
+
+export type RemovedLine =
+  | { readonly kind: "cost"; readonly item: CostLineItem }
+  | { readonly kind: "charge"; readonly item: ChargeLineItem }
+  | { readonly kind: "material"; readonly item: MaterialItem }
+  | { readonly kind: "fee"; readonly item: VariableFeeItem };
+
+function insertAt<T extends { readonly id: string }>(items: readonly T[], item: T, index: number): T[] {
+  if (items.some((other) => other.id === item.id)) return [...items];
+  return [...items.slice(0, index), item, ...items.slice(index)];
+}
+
+function withLine(c: Calcul, line: RemovedLine, index: number): Calcul {
+  switch (line.kind) {
+    case "cost":
+      return { ...c, coutDirect: { ...c.coutDirect, lignes: insertAt(c.coutDirect.lignes, line.item, index) } };
+    case "charge":
+      return { ...c, chargesFixes: { ...c.chargesFixes, lignes: insertAt(c.chargesFixes.lignes, line.item, index) } };
+    case "material":
+      return { ...c, matieres: insertAt(c.matieres, line.item, index) };
+    case "fee":
+      return { ...c, fraisVariables: insertAt(c.fraisVariables, line.item, index) };
+  }
 }
 
 /** Remplace dans la liste le produit affiché (`activeId`) par sa nouvelle version. */
@@ -137,6 +164,16 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
       (set, get) => {
         const edit = (change: (calcul: Calcul) => Calcul): void => {
           set((state) => withActive(state, { calcul: { ...change(state.calcul), modifieLe: nowIso() }, linkedPriceId: state.linkedPriceId }));
+        };
+
+        /** Modifie un produit en cours, affiché ou non. */
+        const editDraft = (calculId: string, change: (calcul: Calcul) => Calcul): void => {
+          set((state) => {
+            const apply = (draft: Draft): Draft =>
+              draft.calcul.id === calculId ? { ...draft, calcul: { ...change(draft.calcul), modifieLe: nowIso() } } : draft;
+            const active = apply({ calcul: state.calcul, linkedPriceId: state.linkedPriceId });
+            return { ...active, drafts: state.drafts.map(apply) };
+          });
         };
 
         const first: Draft = { calcul: newCalcul(), linkedPriceId: null };
@@ -263,6 +300,9 @@ export function createCalcStore(adapter: StorageAdapter): StoreApi<CalcState> {
             edit((c) => ({ ...c, fraisVariables: c.fraisVariables.map((fee) => (fee.id === id ? { ...fee, ...patch } : fee)) })),
           removeVariableFee: (id) => edit((c) => ({ ...c, fraisVariables: c.fraisVariables.filter((fee) => fee.id !== id) })),
           dismissRemunerationReminder: () => edit((c) => ({ ...c, remunerationRappelVu: true })),
+
+          restoreLine: (calculId, line, index) => editDraft(calculId, (c) => withLine(c, line, index)),
+          restoreProjection: (calculId, projection) => editDraft(calculId, (c) => ({ ...c, projection })),
 
           setVolume: (volume) =>
             edit((c) => {

@@ -33,7 +33,6 @@ export default defineConfig(({ mode }) => {
                 start_url: ".",
                 scope: ".",
                 display: "standalone" as const,
-                orientation: "portrait" as const,
                 background_color: BACKGROUND,
                 theme_color: BACKGROUND,
                 icons: [

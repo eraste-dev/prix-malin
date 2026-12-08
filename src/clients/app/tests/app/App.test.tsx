@@ -11,7 +11,8 @@ describe("App — premier prix en trois nombres", () => {
   it("n'affiche aucun prix tant que rien n'est saisi", () => {
     render(<App />);
     expect(screen.queryByTestId("price")).not.toBeInTheDocument();
-    expect(screen.getByText(/trois nombres/i)).toBeInTheDocument();
+    expect(screen.getAllByTestId("locked-hint")[0]).not.toHaveTextContent(/^$/);
+    expect(screen.queryByTestId("price-bar")).not.toBeInTheDocument();
   });
 
   it("calcule le prix conseillé du bissap : 450 F (vecteur de référence)", async () => {

@@ -29,7 +29,7 @@ describe("Matières premières", () => {
     await user.click(screen.getByRole("button", { name: /ajouter une matière/i }));
     await user.type(screen.getByLabelText(/nom de la matière 1/i), "Sucre");
     await user.type(screen.getByLabelText(/prix d'achat de la matière 1/i), "25000");
-    await user.click(screen.getByRole("button", { name: "sac" }));
+    await user.type(screen.getByLabelText(/unité d'achat de la matière 1/i), "sac");
     const yieldField = screen.getByLabelText(/unités produites avec cet achat \(matière 1\)/i);
     await user.clear(yieldField);
     await user.type(yieldField, "400");
@@ -63,13 +63,13 @@ describe("Matières premières", () => {
     expect(screen.getByTestId("price")).toHaveTextContent("450");
   });
 
-  it("propose des unités courantes en pastilles et accepte une unité libre", async () => {
+  it("propose des unités courantes et accepte une unité libre", async () => {
     const user = userEvent.setup();
     render(<App />);
     await openMaterials(user);
     await user.click(screen.getByRole("button", { name: /ajouter une matière/i }));
     for (const unit of ["sac", "kg", "litre", "carton", "pièce"]) {
-      expect(screen.getByRole("button", { name: unit })).toBeInTheDocument();
+      expect(document.querySelector(`#purchase-units option[value="${unit}"]`)).not.toBeNull();
     }
     await user.type(screen.getByLabelText(/unité d'achat de la matière 1/i), "régime");
     expect(screen.getByLabelText(/unité d'achat de la matière 1/i)).toHaveValue("régime");

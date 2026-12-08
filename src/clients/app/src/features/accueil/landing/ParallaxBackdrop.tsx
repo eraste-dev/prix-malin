@@ -49,8 +49,8 @@ export function ParallaxBackdrop({ trigger }: { readonly trigger: React.RefObjec
         duration: PARALLAX.floatSeconds,
         ease: "sine.inOut",
         yoyo: true,
-        repeat: -1,
-        stagger: { each: 1.2, from: "start" },
+        repeat: 1,
+        stagger: { each: PARALLAX.floatStagger, from: "start" },
       });
     },
     { scope: ref },

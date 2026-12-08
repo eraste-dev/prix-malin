@@ -78,13 +78,13 @@ function PriceCard({ price, onOpen, onDuplicate, onRemove }: PriceCardProps) {
   const name = price.nom === "" ? "Sans nom" : price.nom;
 
   return (
-    <div className="grid gap-3 rounded-3xl bg-card p-5">
+    <div className="relative grid gap-3 rounded-3xl bg-card p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="min-w-0 truncate text-xl font-light">
           <Link
             to="/calculer"
             onClick={onOpen}
-            className="rounded-md outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring"
+            className="rounded-md outline-offset-4 after:absolute after:inset-0 after:z-[1] after:rounded-3xl focus-visible:outline-3 focus-visible:outline-ring"
           >
             {name}
           </Link>
@@ -96,7 +96,7 @@ function PriceCard({ price, onOpen, onDuplicate, onRemove }: PriceCardProps) {
               variant="ghost"
               size="icon"
               aria-label={`Actions pour ${name}`}
-              className="-mr-2 size-12 shrink-0 rounded-full"
+              className="relative z-[2] -mr-2 size-12 shrink-0 rounded-full"
             >
               <MoreHorizontal className="size-5" aria-hidden="true" />
             </Button>

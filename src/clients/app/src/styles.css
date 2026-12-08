@@ -33,7 +33,7 @@
   --accent-foreground: #241915;
   --destructive: #a8321f;
   --border: #dcdce0;
-  --input: #dcdce0;
+  --input: #85858c;
   --ring: #b84a2e;
   /* Scène sombre du hero de l'Accueil (identique en clair et en sombre) et texte posé dessus. */
   --hero: #1b1512;
@@ -59,7 +59,7 @@
     --accent-foreground: #f4ebe2;
     --destructive: #f08a76;
     --border: #3a2e27;
-    --input: #3a2e27;
+    --input: #86766a;
     --ring: #e07b5f;
   }
 }
@@ -83,7 +83,7 @@
   --accent-foreground: #f4ebe2;
   --destructive: #f08a76;
   --border: #3a2e27;
-  --input: #3a2e27;
+  --input: #86766a;
   --ring: #e07b5f;
 }
 
@@ -123,9 +123,6 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-  }
-  html {
-    font-size: 16px;
   }
   /* Tailwind v4 ne met plus cursor: pointer sur les boutons (v3 le faisait) et shadcn compte dessus. */
   button:not(:disabled),
