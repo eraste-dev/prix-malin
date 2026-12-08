@@ -2,6 +2,7 @@
 
 - Statut : **Acceptée sous réserve de POC** (2026-11-18). Passera à « Acceptée » quand les POC P1 à P5 auront des mesures consignées ici ; P6 et P7 concernent l'API et le back-office et seront joués à leur démarrage.
 - Date : 2026-11-18
+- Modifiée par [ADR-0009](0009-hebergement-et-monolithe.md) (2026-12-08) : monolithe, SQLite à la place de PostgreSQL au départ.
 
 ## Contexte
 Voir [11 — Propositions de stack](../11-propositions-stack.md) : trois produits (app web/Android/iOS, back-office, API), équipe réduite, moteur et contrats à partager (ADR-0003, ADR-0004), hors ligne d'abord (ADR-0001), design entièrement sur mesure.

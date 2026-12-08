@@ -24,7 +24,7 @@ Chaque décision structurante est tracée ici : **contexte, options, choix, cons
 | [0006](0006-donnees-personnelles-et-consentement.md) | Minimisation des données et consentement | Acceptée |
 | [0007](0007-securite-backoffice.md) | Sécurité du back-office | Proposée |
 | [0008](0008-choix-de-la-stack.md) | Choix de la stack (app, API, back-office) | **Acceptée sous réserve de POC** |
-| 0009 | Hébergement et exploitation | À venir |
+| [0009](0009-hebergement-et-monolithe.md) | Hébergement et exploitation : monolithe Node, SQLite | Acceptée (VPS : proposé) |
 | [0010](0010-bibliotheque-ui-shadcn.md) | Bibliothèque UI : shadcn/ui (Tailwind + Radix) | Proposée |
 | [0011](0011-bibliotheque-animation-gsap.md) | Bibliothèque d'animation : GSAP | Proposée |
 | [0012](0012-etat-et-stockage-local.md) | État de l'app et stockage local : zustand, zod, stockage derrière une interface | Proposée |

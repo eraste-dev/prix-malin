@@ -162,7 +162,7 @@ components:
 
 # Prix Malin — DESIGN.md
 
-**Référence unique de l'interface.** Ce fichier fixe les valeurs (jetons) et dit pourquoi. Il sert de garde-fou contre la dérive : **on change ici d'abord, puis le code** ([`styles.css`](../../src/clients/app/src/styles.css) applique ces jetons). Il évolue, mais jamais en silence : toute modification de valeur est relue (`designmd diff`) et notée dans « Journal ».
+**Référence unique de l'interface.** Ce fichier fixe les valeurs (jetons) et dit pourquoi. Il sert de garde-fou contre la dérive : **on change ici d'abord, puis le code** ([`styles.css`](../../src/app/web/src/styles.css) applique ces jetons). Il évolue, mais jamais en silence : toute modification de valeur est relue (`designmd diff`) et notée dans « Journal ».
 
 Format : spécification [DESIGN.md de Google Labs](https://github.com/google-labs-code/design.md) (version alpha, le format peut changer). Statut des valeurs : **proposées**, validées par le propriétaire pour la palette ; le reste à valider avec les écrans.
 
@@ -232,7 +232,7 @@ Détail dans [16](../16-responsive-et-mouvement.md). Jetons : instantané 80 ms 
 
 **Moteur : GSAP** (`gsap` + `@gsap/react`, hook `useGSAP`), pour **toutes** les animations de l'app ([ADR-0011](../adr/0011-bibliotheque-animation-gsap.md)). On ne réécrit pas de mouvement à la main : ni `@keyframes`, ni utilitaires maison. Seules exceptions : les ouvertures de la boîte de dialogue et de l'info-bulle, qui gardent les classes `tw-animate-css` livrées avec ces composants shadcn.
 
-**Chorégraphie d'entrée : chaque élément s'anime séparément, dans un seul geste coordonné.** Source unique des temps : [`motion.ts`](../../src/clients/app/src/lib/motion.ts) ; composant [`Reveal`](../../src/clients/app/src/components/Reveal.tsx), qui pose l'entrée GSAP (fondu, montée ou zoom) puis **retire ses styles en ligne** : l'état final vit dans le DOM, l'animation ne fait que l'atteindre.
+**Chorégraphie d'entrée : chaque élément s'anime séparément, dans un seul geste coordonné.** Source unique des temps : [`motion.ts`](../../src/app/web/src/lib/motion.ts) ; composant [`Reveal`](../../src/app/web/src/components/Reveal.tsx), qui pose l'entrée GSAP (fondu, montée ou zoom) puis **retire ses styles en ligne** : l'état final vit dans le DOM, l'animation ne fait que l'atteindre.
 
 - **Temps forts** (*beats*) : étapes de la cascade, **40 ms d'écart, 6 au plus** (0 à 5). Écran Calculer : en-tête · titre · champ 1 · champ 2 · champ 3 · bas de page.
 - **Dans un temps fort**, chaque élément a son **propre décalage de 20 ms** (3 au plus) : libellé puis champ ; date puis bouton de thème ; chaque onglet ; chaque carte de thème.
@@ -255,7 +255,7 @@ Détail dans [16](../16-responsive-et-mouvement.md). Jetons : instantané 80 ms 
 
 ## Components
 
-Chaque composant vient de shadcn/ui (`src/clients/app/src/components/ui/`) et se règle par les jetons ci-dessus.
+Chaque composant vient de shadcn/ui (`src/app/web/src/components/ui/`) et se règle par les jetons ci-dessus.
 
 - **Bouton principal** (`button-primary`) : pilule terracotta, texte blanc. Une seule action principale par écran.
 - **Carte** (`card`) : surface blanche, 24 px, sans bordure. **Carte résultat** (`card-result`) : **même surface blanche** que les autres cartes (contraste maximal, aucune teinte à justifier), prix en `display` **en encre** ; la couleur est réservée à la part de marge du graphique. Le texte secondaire utilise `text-muted-foreground`, jamais une opacité.

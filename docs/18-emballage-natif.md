@@ -10,7 +10,7 @@ Complète le [plan des POC](12-plan-poc.md) : **P3** (Capacitor), **P4** (hors l
 | Hors ligne | Tout est embarqué : aucune requête réseau pour calculer, enregistrer, lire « Comprendre ». Après un premier chargement, l'app s'ouvre en mode avion. |
 | Mises à jour | Proposées (« Nouvelle version disponible · Mettre à jour »), jamais imposées, jamais pendant une saisie. |
 | Écran de lancement | Logo seul, intégré à `index.html` : jamais d'écran blanc. |
-| Icônes | Générées depuis `public/icon.svg` : `pnpm icons` (depuis `src/clients/app`). |
+| Icônes | Générées depuis `public/icon.svg` : `pnpm icons` (depuis `src/app/web`). |
 | Capacitor | `capacitor.config.ts` (identifiant `ci.prixmalin.app`, dossier `dist`), dépendances `@capacitor/core` et `@capacitor/cli`, scripts `cap:sync` et `cap:android`. |
 | Partage | Web Share API quand elle existe, sinon copie dans le presse-papiers (E08). |
 
@@ -30,7 +30,7 @@ Un scénario Playwright automatisé (hors ligne simulé) reste à écrire : il n
 Prérequis : Android Studio (SDK et un émulateur ou le Redmi en mode développeur).
 
 ```bash
-cd src/clients/app
+cd src/app/web
 pnpm cap add android      # une seule fois : crée le dossier android/
 pnpm cap:sync             # construit l'app et la copie dans le projet Android
 pnpm cap:android          # ouvre Android Studio, puis « Run » sur l'appareil

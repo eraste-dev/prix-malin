@@ -4,11 +4,20 @@ coverage/
 .env
 .env.*
 !.env.example
+# Aucun secret : évite que les tests visent la base de développement
+!src/app/.env.test
 *.log
+
+# Bases SQLite et leurs sauvegardes : jamais dans le dépôt
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.backup
 .DS_Store
 docs/tmp.txt
 
-# Captures Playwright : regénérées par src/clients/app/e2e (docs/23-recette.md)
+# Captures Playwright : regénérées par src/app/web/e2e (docs/23-recette.md)
 docs/recette/captures/
 
 # Playwright

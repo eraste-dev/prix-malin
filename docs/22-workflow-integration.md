@@ -7,7 +7,7 @@
 | # | Étape | Sortie | Règle du projet |
 |---|---|---|---|
 | 1 | **Spécifier** : règle `RG-xx` écrite dans `docs/03` avec vecteurs de test chiffrés ; exigence `EXG-xx` dans `docs/02` | Docs à jour | SDD |
-| 2 | **Test rouge** du moteur (`src/clients/domain/tests`), vu échouer | Test qui échoue | L-17 |
+| 2 | **Test rouge** du moteur (`src/app/domain/tests`), vu échouer | Test qui échoue | L-17 |
 | 3 | **Moteur vert** : code pur, sans dépendance, couverture 100 % | `pnpm test:coverage` (domain) | L-18 |
 | 4 | **Modèle de l'app** (zod, valeurs par défaut pour relire les anciens enregistrements) + test | `core/model.ts` | ADR-0012 |
 | 5 | **Interface** : `docs/ui-ux/DESIGN.md` d'abord si une valeur change, composants shadcn, textes en français simple | Écrans | L-01, L-24 |

@@ -45,6 +45,8 @@ Bibliothèque partagée : moteur de calcul (domaine pur), utilisé par l'app et,
 5. **Minimisation des données.** On ne collecte que ce qui sert une fonction identifiée, avec consentement explicite. Les coûts d'un commerce ne quittent jamais l'appareil sans action volontaire de l'utilisateur. ([ADR-0006](adr/0006-donnees-personnelles-et-consentement.md))
 6. **Sécurité par défaut** dans le back-office : droits par rôle, journal d'audit, authentification forte. ([ADR-0007](adr/0007-securite-backoffice.md))
 
+**Déploiement** : API et back-office forment un seul monolithe, qui sert aussi l'app compilée, avec SQLite au départ ([ADR-0009](adr/0009-hebergement-et-monolithe.md)).
+
 ## 4. Tranches du back-office
 
 Les quatre fonctions demandées dépendent les unes des autres. L'ordre de livraison suit les dépendances, pas l'importance.

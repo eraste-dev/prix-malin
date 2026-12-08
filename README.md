@@ -2,7 +2,7 @@
 
 Application qui aide les petits commerçants, artisans et prestataires à fixer le **bon prix de vente** : couvrir tous leurs coûts, garder une vraie marge, rester cohérent face à la concurrence.
 
-> **Statut : lot 1 fonctionnel.** L'app publique (web, installable, hors ligne) est écrite et testée : calcul, test du prix actuel, enregistrement, partage, apprentissage. Le back-office et l'infrastructure ne sont pas commencés. Voir [docs/19-etat-lot-1.md](docs/19-etat-lot-1.md).
+> **Statut : lot 1 fonctionnel.** L'app publique (web, installable, hors ligne) est écrite et testée : calcul, test du prix actuel, enregistrement, partage, apprentissage. Le back-office n'est qu'un squelette. Voir [docs/19-etat-lot-1.md](docs/19-etat-lot-1.md).
 
 ## Pourquoi
 
@@ -12,19 +12,18 @@ Beaucoup de petits commerces fixent leurs prix en copiant le voisin et oublient 
 
 | Composant | Dossier | Rôle | État |
 |---|---|---|---|
-| Moteur de calcul | [src/clients/domain](src/clients/domain/README.md) | Règles de prix, pures et testées | Fait (P1) |
-| App publique | [src/clients/app](src/clients/README.md) | Web (PWA) ; Android et iOS via Capacitor ([docs/18](docs/18-emballage-natif.md)) | **Fait** (lot 1) ; emballage natif à essayer sur appareil |
-| Back-office | [src/admin](src/admin/README.md) | Contenu, statistiques, comptes, support | À venir (lot 2 et suivants) |
-| Infrastructure | [src/infra](src/infra/README.md) | Déploiement, CI/CD, environnements | À venir |
+| Moteur de calcul | [src/app/domain](src/app/domain/README.md) | Règles de prix, pures et testées | Fait (P1) |
+| App publique | [src/app/web](src/app/web/) | Web (PWA) ; Android et iOS via Capacitor ([docs/18](docs/18-emballage-natif.md)) | **Fait** (lot 1) ; emballage natif à essayer sur appareil |
+| Back-office et API | [src/app](src/app/) | Contenu, statistiques, comptes, support | Squelette (lot 2) |
 
 Ordre de construction : app publique d'abord (valider le design et l'expérience), puis API et back-office, puis site public. Détail dans [docs/09-vision-systeme.md](docs/09-vision-systeme.md).
 
 ## Démarrage rapide
 
-Prérequis : Node.js 22 ou plus, pnpm 10.
+Prérequis : Node.js 24 ou plus, pnpm 10.
 
 ```bash
-cd src
+cd src/app
 pnpm install
 pnpm test          # tous les tests
 pnpm typecheck     # vérification des types
@@ -32,22 +31,18 @@ pnpm typecheck     # vérification des types
 
 Ou, depuis la racine, avec [just](https://just.systems) (`winget install Casey.Just`) : `just dev` lance l'app, `just check` vérifie les types et les tests, `just coverage` mesure la couverture, `just` liste tout.
 
-Les commandes pnpm se lancent depuis `src/`, qui est la racine du monorepo.
+Les commandes pnpm se lancent depuis `src/app/`.
 
 ## Structure
 
 ```
 prix-malin/
-├── docs/                 Documentation produit, spécifications, décisions (ADR)
+├── docs/            Documentation produit, spécifications, décisions (ADR)
 ├── src/
-│   ├── clients/          Interfaces utilisateur publiques
-│   │   └── domain/       Moteur de calcul (TypeScript pur)
-│   ├── admin/            Back-office (AdonisJS, prévu)
-│   ├── infra/            Infrastructure (prévu)
-│   ├── package.json      Scripts communs
-│   ├── pnpm-workspace.yaml
-│   └── tsconfig.base.json
-├── CLAUDE.md             Consignes pour l'assistant de développement
+│   └── app/         Le projet : monolithe AdonisJS (back-office, API)
+│       ├── web/     App publique (PWA)
+│       └── domain/  Moteur de calcul (TypeScript pur)
+├── justfile
 └── README.md
 ```
 
@@ -72,7 +67,7 @@ Point d'entrée : [docs/README.md](docs/README.md). Les plus utiles pour commenc
 
 ## Stack
 
-React + Vite + Capacitor (app), AdonisJS (API et back-office), PostgreSQL, TypeScript partout. Choix acceptés sous réserve de POC : [ADR-0008](docs/adr/0008-choix-de-la-stack.md).
+React + Vite + Capacitor (app), monolithe AdonisJS (API et back-office), SQLite au départ ([ADR-0009](docs/adr/0009-hebergement-et-monolithe.md)), TypeScript partout. Choix acceptés sous réserve de POC : [ADR-0008](docs/adr/0008-choix-de-la-stack.md).
 
 ## Licence et propriété
 
