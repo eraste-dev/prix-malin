@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { UserRound } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router";
 import {
@@ -16,28 +16,35 @@ import { useScrolled } from "@/shared/lib/useScrolled";
 import { ThemeButton } from "@/shared/theme/ThemeButton";
 import { useThemeContext } from "@/shared/theme/themeContext";
 import { MegaMenuPanel } from "./MegaMenuPanel";
-import { AccountMenu } from "./AccountMenu";
-import { menuPaths, SERVICES_MENU, type MegaMenu } from "./megaMenus";
+import { ACCOUNT_MENU, menuPaths, SERVICES_MENU, type MegaMenu } from "./megaMenus";
 import { isActive } from "./navItems";
 import { SoonBadge } from "./SoonBadge";
 
 /** Distance de défilement à partir de laquelle la barre cesse d'être transparente sur le hero. */
 const SOLID_AFTER_PX = 24;
 
-const UNDERLINE = "after:absolute after:inset-x-4 after:bottom-1 after:h-0.5 after:rounded-full after:bg-current";
+/** Page courante : le filet reste tracé. */
+const UNDERLINE = "after:scale-x-100";
+
+/** Pas de pastille : un filet se trace de gauche à droite sous l'entrée (survol, focus clavier, menu ouvert, page courante). */
+const LINE =
+  "after:absolute after:inset-x-4 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:transition-transform after:duration-200 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 data-[state=open]:after:scale-x-100 motion-reduce:after:transition-none";
+const NO_PILL = "bg-transparent hover:bg-transparent focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent";
 
 interface MenuEntryProps {
   readonly menu: MegaMenu;
   readonly pathname: string;
   readonly tone: string;
+  readonly icon?: ReactNode;
 }
 
 /** Un menu déroulant de la barre : le déclencheur, souligné quand la page courante est dans son menu, et son panneau. */
-function MenuEntry({ menu, pathname, tone }: MenuEntryProps) {
+function MenuEntry({ menu, pathname, tone, icon }: MenuEntryProps) {
   const active = menuPaths(menu).some((to) => isActive(pathname, { to, label: "", Icon: UserRound, end: false }));
   return (
     <NavigationMenuItem>
       <NavigationMenuTrigger className={cn("relative", tone, active && UNDERLINE)} aria-current={active ? "page" : undefined}>
+        {icon}
         {menu.label}
       </NavigationMenuTrigger>
       <NavigationMenuContent className="md:w-full">
@@ -61,10 +68,11 @@ export function DesktopHeader() {
   /** Un menu ouvert rend la barre blanche : le panneau blanc s’y raccorde et le texte reste lisible. */
   const overHero = pathname === "/" && !scrolled && openMenu === "";
   const tone = cn(
-    "bg-transparent",
+    NO_PILL,
+    LINE,
     overHero
-      ? "text-hero-foreground/85 hover:bg-hero-foreground/15 hover:text-hero-foreground focus:bg-hero-foreground/15 focus:text-hero-foreground data-[state=open]:bg-hero-foreground/15 data-[state=open]:text-hero-foreground"
-      : "text-muted-foreground hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground",
+      ? "text-hero-foreground/80 after:bg-hero-foreground hover:text-hero-foreground focus:text-hero-foreground data-[state=open]:text-hero-foreground"
+      : "text-muted-foreground after:bg-primary hover:text-foreground focus:text-foreground data-[state=open]:text-foreground",
   );
   const learnActive = pathname.startsWith("/comprendre") || pathname.startsWith("/exemple");
   const compareActive = isActive(pathname, { to: "/comparer", label: "", Icon: UserRound, end: false });
@@ -115,7 +123,9 @@ export function DesktopHeader() {
             </NavigationMenuItem>
           </NavigationMenuList>
 
-          <AccountMenu tone={tone} />
+          <NavigationMenuList>
+            <MenuEntry menu={ACCOUNT_MENU} pathname={pathname} tone={tone} icon={<UserRound className="size-5" aria-hidden="true" />} />
+          </NavigationMenuList>
 
           <ThemeButton
             effective={effective}

@@ -1,4 +1,4 @@
-import { Calculator, Store, Tag, type LucideIcon } from "lucide-react";
+import { Calculator, Settings, Store, Tag, type LucideIcon } from "lucide-react";
 import type { LandingMedia } from "@/features/accueil/landing/MediaSlot";
 
 /**
@@ -54,6 +54,17 @@ export const SERVICES_MENU: MegaMenu = {
       { label: "Alertes de marge", description: "Soyez prévenu quand un prix ne couvre plus vos coûts." },
       { label: "Catalogue de produits", description: "Tous vos produits et leurs prix au même endroit." },
     ],
+  },
+};
+
+/** « Mon espace » : même panneau que Services ; une seule carte (Préférences), le compte étant annoncé « Bientôt ». */
+export const ACCOUNT_MENU: MegaMenu = {
+  id: "account",
+  label: "Mon espace",
+  cards: [{ to: "/reglages", label: "Préférences", description: "Thème, niveau de détail, sauvegarde, vos données.", Icon: Settings }],
+  aside: {
+    title: "Bientôt",
+    soon: [{ label: "Compte et synchronisation", description: "Retrouvez vos prix sur plusieurs appareils." }],
   },
 };
 

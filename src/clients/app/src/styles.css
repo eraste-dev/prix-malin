@@ -20,6 +20,8 @@
   --foreground: #241915;
   --card: #ffffff;
   --card-foreground: #241915;
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
   --primary: #b84a2e;
   --primary-foreground: #ffffff;
   --secondary: #2f4f43;
@@ -44,6 +46,8 @@
     --foreground: #f4ebe2;
     --card: #261d19;
     --card-foreground: #f4ebe2;
+    --popover: var(--card);
+    --popover-foreground: var(--card-foreground);
     --primary: #e07b5f;
     --primary-foreground: #1b1512;
     --secondary: #2f4f43;
@@ -66,6 +70,8 @@
   --foreground: #f4ebe2;
   --card: #261d19;
   --card-foreground: #f4ebe2;
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
   --primary: #e07b5f;
   --primary-foreground: #1b1512;
   --secondary: #2f4f43;
@@ -95,6 +101,8 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -212,4 +220,10 @@
 }
 .driver-popover.pm-tour .driver-popover-arrow-side-bottom {
   border-bottom-color: var(--card);
+}
+
+/* Hors couche : prime sur le `cursor-default` des éléments de menu shadcn (utilities). */
+a[href],
+[role="menuitem"]:not([data-disabled]) {
+  cursor: pointer;
 }
