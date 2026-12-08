@@ -26,6 +26,14 @@ Chaque décision structurante est tracée ici : **contexte, options, choix, cons
 | [0008](0008-choix-de-la-stack.md) | Choix de la stack (app, API, back-office) | **Acceptée sous réserve de POC** |
 | 0009 | Hébergement et exploitation | À venir |
 | [0010](0010-bibliotheque-ui-shadcn.md) | Bibliothèque UI : shadcn/ui (Tailwind + Radix) | Proposée |
+| [0011](0011-bibliotheque-animation-gsap.md) | Bibliothèque d'animation : GSAP | Proposée |
+| [0012](0012-etat-et-stockage-local.md) | État de l'app et stockage local : zustand, zod, stockage derrière une interface | Proposée |
+| [0013](0013-hors-ligne-pwa.md) | Hors ligne : PWA avec vite-plugin-pwa | Proposée |
+| [0014](0014-routage-par-hash.md) | Routage : react-router, adresses par hash | Proposée |
+| [0015](0015-visite-guidee-driverjs.md) | Visite guidée : driver.js (version épinglée) | Proposée |
+| [0016](0016-bilan-du-mois-reel.md) | Bilan du mois : le réel à côté du prévu | Proposée |
+| [0017](0017-avatar-3d-threejs.md) | Avatar 3D de l'Accueil : three.js épinglé, chargé à la demande | Proposée |
+| [0018](0018-plusieurs-produits-en-cours.md) | Plusieurs produits en cours de saisie dans Calculer | Acceptée |
 
 ## Modèle
 

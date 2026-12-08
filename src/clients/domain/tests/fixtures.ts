@@ -1,7 +1,10 @@
-import type { PricingInput } from "../src/types";
+import type { AnalysisInput } from "../src/types";
+
+/** Entrée avec marge en pourcentage (les vecteurs de référence de docs/03). */
+export type PercentInput = AnalysisInput & { readonly marginPct: number; readonly marginAmount?: undefined };
 
 /** Exemple « Je fabrique » : jus de bissap 50 cl (vecteur de référence, docs/03). */
-export const bissap: PricingInput = {
+export const bissap: PercentInput = {
   directLines: [
     { quantity: 1, unitPrice: 75 },
     { quantity: 1, unitPrice: 60 },
@@ -18,7 +21,7 @@ export const bissap: PricingInput = {
 };
 
 /** Exemple « Achat-revente » : pagne wax 6 yards. */
-export const pagne: PricingInput = {
+export const pagne: PercentInput = {
   directLines: [
     { quantity: 1, unitPrice: 9000 },
     { quantity: 1, unitPrice: 300 },
@@ -34,7 +37,7 @@ export const pagne: PricingInput = {
 };
 
 /** Exemple « Prestation » : tresses (pose complète). */
-export const tresses: PricingInput = {
+export const tresses: PercentInput = {
   directLines: [
     { quantity: 2, unitPrice: 1500 },
     { quantity: 1, unitPrice: 300 },

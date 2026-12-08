@@ -1,5 +1,7 @@
 # 16 — Adaptation aux écrans et mouvement
 
+*Statut (2026-12-04) : seul l'écran Calculer suit pleinement la colonne « Étendue » ci-dessous (RSP-02, deux zones, résultat fixe à droite) — c'est la demande traitée dans cette passe. Les autres lignes (rail/barre latérale, maître-détail Mes prix et Comprendre) restent la cible, pas encore construites : la navigation basse et les listes à une colonne sont gardées pour livrer vite (voir [DESIGN.md](ui-ux/DESIGN.md), Journal). Les autres écrans gagnent seulement une colonne de contenu plus large (Layout, DESIGN.md).*
+
 Complète [15](15-ecrans.md). Principe : **mêmes composants, même logique, dispositions différentes**. Le mobile est la référence ; tablette et PC exploitent la place pour **réduire les étapes**, pas pour agrandir les éléments.
 
 ## 1. Classes d'écran

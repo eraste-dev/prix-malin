@@ -6,3 +6,18 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+docs/tmp.txt
+
+# Captures Playwright : regénérées par src/clients/app/e2e (docs/23-recette.md)
+docs/recette/captures/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Éditeurs et outils locaux
+.vscode/
+.idea/
+.claude/settings.local.json
+*.tsbuildinfo
+Thumbs.db
